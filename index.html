@@ -5552,7 +5552,7 @@ body.dark-theme .sgc-payment-choice-details h4{color:#f0dba9}body.dark-theme .sg
 })();
 </script>
 
-\n<script id="reliable-page-print-v2">
+<script id="reliable-page-print-v2">
 (function(){
   const activeLang=()=>((typeof currentLang!=='undefined'&&currentLang)||window.currentLang||'am');
   const printLabel=()=> (activeLang()==='en'?'🖨️ Print this information':'🖨️ ይህን መረጃ ፕሪንት');
@@ -6065,5 +6065,410 @@ const observer=new MutationObserver(()=>setupSupport());observer.observe(documen
 @media(max-width:380px){#sgcSalesAnalysis .sgc-insight-grid{grid-template-columns:1fr}}
 body.dark-theme #sgcSalesAnalysis .sgc-insight-card{background:var(--panel,#171b26);border-color:var(--border,#303746)}
 </style>
+
+<style id="sgc-mobile-dock-and-professional-polish">
+/* Professional information hierarchy and visual consistency. */
+.section-head h2,.section-head h3{font-weight:850;line-height:1.45;letter-spacing:-.2px}
+.section-head p,.panel-sub,.notice,.stat-note{line-height:1.85;max-width:980px}
+.panel-sub{font-size:12px}
+.legend{flex-wrap:wrap;row-gap:8px;line-height:1.65}
+.table-wrap{box-shadow:0 5px 18px rgba(18,48,65,.045)}
+th{font-weight:850;letter-spacing:.045em;padding-top:13px;padding-bottom:13px}
+td{line-height:1.65}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #36a9b155;outline-offset:2px}
+@media(max-width:760px){
+  /* Put Dashboard title, language selector and light/dark control in a bottom dock. */
+  .topbar{
+    position:fixed!important;
+    top:auto!important;
+    bottom:0!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    box-sizing:border-box!important;
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    gap:6px 9px!important;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.97)!important;
+    border-top:1px solid var(--line,#dce6ef)!important;
+    border-bottom:0!important;
+    box-shadow:0 -7px 25px rgba(16,35,52,.12)!important;
+    backdrop-filter:blur(18px)!important;
+    z-index:100!important;
+  }
+  body.dark-theme .topbar{
+    background:rgba(18,29,43,.97)!important;
+    border-top-color:#303d4d!important;
+    box-shadow:0 -7px 25px rgba(0,0,0,.28)!important;
+  }
+  .top-left{display:contents!important}
+  .top-left .hamb{
+    display:inline-flex!important;
+    grid-column:1!important;grid-row:1!important;
+    align-items:center;justify-content:center;
+    min-width:42px;min-height:42px;
+  }
+  .top-actions{
+    display:flex!important;
+    grid-column:2!important;grid-row:1!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    gap:7px!important;
+    min-width:0!important;
+  }
+  .top-actions .hide-mobile{display:none!important}
+  #appLangSelect{max-width:116px!important;min-width:0!important;font-size:12px!important;padding:7px 8px!important}
+  #themeBtn{min-width:40px;min-height:40px;padding:7px!important;font-size:17px!important}
+  #quickAddBtn{min-height:40px;padding:7px 10px!important;font-size:11px!important;white-space:nowrap}
+  .page-title{
+    display:block!important;
+    grid-column:1/-1!important;grid-row:2!important;
+    width:100%!important;box-sizing:border-box!important;
+    border-top:1px solid var(--line,#dce6ef)!important;
+    padding:7px 2px 1px!important;
+    margin:0!important;
+    font-size:14px!important;
+    line-height:1.35!important;
+    font-weight:850!important;
+    text-align:left!important;
+  }
+  body.dark-theme .page-title{border-top-color:#303d4d!important}
+  .content{padding:14px 13px calc(112px + env(safe-area-inset-bottom))!important}
+  .footer-note{padding-bottom:8px}
+  .section-head{align-items:flex-start;flex-wrap:wrap}
+  .section-head p,.panel-sub,.stat-note{font-size:11px}
+  .panel,.stat{min-width:0}
+  .bar-chart{gap:7px}
+  .bar-day small{font-size:9px}
+  .table-wrap{-webkit-overflow-scrolling:touch}
+}
+@media(max-width:380px){
+  .topbar{gap:5px 6px!important;padding-left:9px!important;padding-right:9px!important}
+  .top-actions{gap:5px!important}
+  #appLangSelect{max-width:96px!important;font-size:11px!important}
+  #quickAddBtn{font-size:10px!important;padding:6px 7px!important}
+  .content{padding-left:10px!important;padding-right:10px!important}
+}
+@media print{
+  .topbar{display:none!important}
+  .content{padding-bottom:0!important}
+}
+</style>
+
+<style id="sgc-mobile-dock-and-professional-polish">
+/* Professional information hierarchy and visual consistency. */
+.section-head h2,.section-head h3{font-weight:850;line-height:1.45;letter-spacing:-.2px}
+.section-head p,.panel-sub,.notice,.stat-note{line-height:1.85;max-width:980px}
+.panel-sub{font-size:12px}
+.legend{flex-wrap:wrap;row-gap:8px;line-height:1.65}
+.table-wrap{box-shadow:0 5px 18px rgba(18,48,65,.045)}
+th{font-weight:850;letter-spacing:.045em;padding-top:13px;padding-bottom:13px}
+td{line-height:1.65}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #36a9b155;outline-offset:2px}
+@media(max-width:760px){
+  /* Put Dashboard title, language selector and light/dark control in a bottom dock. */
+  .topbar{
+    position:fixed!important;
+    top:auto!important;
+    bottom:0!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    box-sizing:border-box!important;
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    gap:6px 9px!important;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.97)!important;
+    border-top:1px solid var(--line,#dce6ef)!important;
+    border-bottom:0!important;
+    box-shadow:0 -7px 25px rgba(16,35,52,.12)!important;
+    backdrop-filter:blur(18px)!important;
+    z-index:100!important;
+  }
+  body.dark-theme .topbar{
+    background:rgba(18,29,43,.97)!important;
+    border-top-color:#303d4d!important;
+    box-shadow:0 -7px 25px rgba(0,0,0,.28)!important;
+  }
+  .top-left{display:contents!important}
+  .top-left .hamb{
+    display:inline-flex!important;
+    grid-column:1!important;grid-row:1!important;
+    align-items:center;justify-content:center;
+    min-width:42px;min-height:42px;
+  }
+  .top-actions{
+    display:flex!important;
+    grid-column:2!important;grid-row:1!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    gap:7px!important;
+    min-width:0!important;
+  }
+  .top-actions .hide-mobile{display:none!important}
+  #appLangSelect{max-width:116px!important;min-width:0!important;font-size:12px!important;padding:7px 8px!important}
+  #themeBtn{min-width:40px;min-height:40px;padding:7px!important;font-size:17px!important}
+  #quickAddBtn{min-height:40px;padding:7px 10px!important;font-size:11px!important;white-space:nowrap}
+  .page-title{
+    display:block!important;
+    grid-column:1/-1!important;grid-row:2!important;
+    width:100%!important;box-sizing:border-box!important;
+    border-top:1px solid var(--line,#dce6ef)!important;
+    padding:7px 2px 1px!important;
+    margin:0!important;
+    font-size:14px!important;
+    line-height:1.35!important;
+    font-weight:850!important;
+    text-align:left!important;
+  }
+  body.dark-theme .page-title{border-top-color:#303d4d!important}
+  .content{padding:14px 13px calc(112px + env(safe-area-inset-bottom))!important}
+  .footer-note{padding-bottom:8px}
+  .section-head{align-items:flex-start;flex-wrap:wrap}
+  .section-head p,.panel-sub,.stat-note{font-size:11px}
+  .panel,.stat{min-width:0}
+  .bar-chart{gap:7px}
+  .bar-day small{font-size:9px}
+  .table-wrap{-webkit-overflow-scrolling:touch}
+}
+@media(max-width:380px){
+  .topbar{gap:5px 6px!important;padding-left:9px!important;padding-right:9px!important}
+  .top-actions{gap:5px!important}
+  #appLangSelect{max-width:96px!important;font-size:11px!important}
+  #quickAddBtn{font-size:10px!important;padding:6px 7px!important}
+  .content{padding-left:10px!important;padding-right:10px!important}
+}
+@media print{
+  .topbar{display:none!important}
+  .content{padding-bottom:0!important}
+}
+</style>
+
+<style id="sgc-print-only-final-css">
+@media print {
+  html,body { background:#fff!important; color:#111!important; }
+  body>*:not(#sgcPrintRoot) { display:none!important; visibility:hidden!important; }
+  #sgcPrintRoot { display:block!important; visibility:visible!important; position:static!important; width:100%!important; margin:0!important; padding:10mm!important; background:#fff!important; color:#111!important; }
+  #sgcPrintRoot * { visibility:visible!important; color:#111!important; text-shadow:none!important; box-shadow:none!important; }
+  #sgcPrintRoot .no-print,#sgcPrintRoot button,#sgcPrintRoot .btn,#sgcPrintRoot .toolbar,#sgcPrintRoot .service-report-tools { display:none!important; }
+  #sgcPrintRoot table { width:100%!important; min-width:0!important; border-collapse:collapse!important; }
+  #sgcPrintRoot th,#sgcPrintRoot td { border:1px solid #aaa!important; white-space:normal!important; font-size:9pt!important; padding:5px!important; }
+  #sgcPrintRoot .table-wrap { overflow:visible!important; }
+  #sgcPrintRoot .panel,#sgcPrintRoot .stat { break-inside:avoid-page; page-break-inside:avoid; }
+  @page { size:auto; margin:10mm; }
+}
+#sgcPrintRoot { display:none; }
+@media screen { #sgcPrintRoot { display:none!important; } }
+</style>
+<script id="sgc-print-buttons-final-fix">
+(function(){
+  'use strict';
+  const lang=()=>((window.currentLang)||'am');
+  const msg=(am,en)=>lang()==='en'?en:am;
+  let printFrame=null;
+
+  function refreshPrintData(pageId){
+    try {
+      const refreshers={
+        'page-dashboard':['renderAllComponents'],
+        'page-production':['renderProductionTable'],
+        'page-sales':['renderSalesTable'],
+        'page-products':['renderProductsTable'],
+        'page-stock':['renderStockTable']
+      };
+      (refreshers[pageId]||[]).forEach(name=>{if(typeof window[name]==='function')window[name]();});
+    } catch(err){ console.warn('Print data refresh:',err); }
+  }
+  function copyLiveFields(source,clone){
+    const a=source.querySelectorAll('input,select,textarea');
+    const b=clone.querySelectorAll('input,select,textarea');
+    a.forEach((el,i)=>{
+      const c=b[i]; if(!c)return;
+      if(el.tagName==='SELECT') c.value=el.value;
+      else if(el.type==='checkbox'||el.type==='radio') c.checked=el.checked;
+      else c.value=el.value;
+      if(el.tagName==='TEXTAREA') c.textContent=el.value;
+    });
+  }
+  function cleanClone(source){
+    const clone=source.cloneNode(true);
+    clone.querySelectorAll('script,button,.btn,.no-print,.service-report-tools,.action-tools,.toolbar,.modal-backdrop').forEach(el=>el.remove());
+    copyLiveFields(source,clone);
+    clone.classList.add('active');
+    return clone;
+  }
+  function printElement(source,title){
+    if(!source){ alert(msg('የሚታተመው መረጃ አልተገኘም።','The information to print could not be found.')); return; }
+    if(printFrame){ try{printFrame.remove();}catch(e){} printFrame=null; }
+    const clone=cleanClone(source);
+    const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(el=>el.outerHTML).join('\n');
+    const css=`
+      html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;font-family:Arial,sans-serif!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      body{padding:0!important}body>*:not(#sgcPrintRoot){display:none!important;visibility:hidden!important}#sgcPrintRoot{display:block!important;visibility:visible!important;position:static!important;width:100%!important;margin:0!important;padding:10mm!important;background:#fff!important;color:#111!important}.page{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important}
+      .page *{visibility:visible!important}.page .panel,.page .stat,.page .table-wrap{break-inside:avoid-page;box-shadow:none!important}
+      .page .table-wrap{overflow:visible!important}.page table{width:100%!important;min-width:0!important;border-collapse:collapse!important}
+      .page th,.page td{color:#111!important;border:1px solid #aaa!important;padding:5px!important;font-size:9pt!important;white-space:normal!important}
+      .page h1,.page h2,.page h3,.page h4,.page p,.page span,.page small,.page strong,.page label{color:#111!important}
+      .page .panel,.page .stat{background:#fff!important;border:1px solid #bbb!important;color:#111!important}
+      .page svg,.page img{max-width:100%!important}.no-print,button,.btn,.toolbar,.service-report-tools{display:none!important}
+      @page{size:auto;margin:10mm}
+    `;
+    const safeTitle=String(title||'Business Report').replace(/[<>]/g,'');
+    const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title>'+styles+'<style>'+css+'</style></head><body><main id="sgcPrintRoot"><h1 style="font-size:18pt;margin:0 0 12px;color:#111">'+safeTitle+'</h1>'+clone.outerHTML+'</main></body></html>';
+    const frame=document.createElement('iframe');
+    frame.setAttribute('title','Print preview');
+    frame.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;z-index:-1';
+    document.body.appendChild(frame); printFrame=frame;
+    let finished=false;
+    const cleanup=()=>{if(finished)return;finished=true;setTimeout(()=>{if(frame.isConnected)frame.remove();if(printFrame===frame)printFrame=null;},500);};
+    frame.onload=()=>setTimeout(()=>{
+      try { frame.contentWindow.focus(); frame.contentWindow.onafterprint=cleanup; frame.contentWindow.print(); setTimeout(cleanup,5000); }
+      catch(err){ console.error('Print dialog error:',err); cleanup(); alert(msg('ፕሪንት መክፈት አልተቻለም። እባክዎ የስልኩን/ኮምፒውተሩን ፕሪንት አገልግሎት ያረጋግጡ።','Unable to open the print dialog. Please check the device print service.')); }
+    },350);
+    frame.srcdoc=doc;
+  }
+  function pagePrint(pageId){
+    const page=document.getElementById(pageId);
+    if(!page){alert(msg('የተመረጠው ገጽ አልተገኘም።','The selected page was not found.'));return;}
+    refreshPrintData(pageId);
+    printElement(page,page.querySelector('h2,h1,h3')?.textContent?.trim()||pageId.replace(/^page-/,'').toUpperCase());
+  }
+  function dailyPrint(){
+    if(typeof window.renderDailyReportModal==='function')window.renderDailyReportModal();
+    const target=document.getElementById('dailyReportModalContent')||document.querySelector('.modal-backdrop.open .modal-body');
+    printElement(target,msg('የዕለት ሪፖርት','Daily Report'));
+  }
+  function comprehensivePrint(){
+    if(typeof window.renderComprehensiveReport==='function')window.renderComprehensiveReport();
+    printElement(document.getElementById('paReportContent'),msg('አጠቃላይ ሪፖርት','Comprehensive Report'));
+  }
+  function dashboardDailyPrint(){
+    if(typeof window.renderDashboardDailyReport==='function')window.renderDashboardDailyReport();
+    printElement(document.getElementById('cpDashboardDailyReport'),msg('የዳሽቦርድ ዕለታዊ ሪፖርት','Dashboard Daily Report'));
+  }
+  window.printServiceReport=pagePrint;
+  window.printCurrentPage=function(){const page=document.querySelector('.page.active');if(page)pagePrint(page.id);};
+  window.printDailyReport=dailyPrint;
+  window.printComprehensiveReport=comprehensivePrint;
+  window.printDashboardDailyReport=dashboardDailyPrint;
+
+  // Capture legacy print-button clicks before older inline handlers can run.
+  document.addEventListener('click',function(event){
+    const button=event.target.closest('button,a,[role="button"]');
+    if(!button)return;
+    const inline=button.getAttribute('onclick')||'';
+    const label=(button.innerText||button.textContent||'').trim();
+    const isPrint=/printServiceReport|printCurrentPage|printDailyReport|printComprehensiveReport|printDashboardDailyReport|window\.print\s*\(/i.test(inline)||(/print|ፕሪንት|ማተሚያ/i.test(label)&&!button.classList.contains('daily-report-btn'));
+    if(!isPrint)return;
+    event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+    const daily=/printDailyReport/i.test(inline)||/የዕለት ሪፖርት|daily report/i.test(label);
+    const comprehensive=/printComprehensiveReport/i.test(inline);
+    const dashboardDaily=/printDashboardDailyReport/i.test(inline);
+    const match=inline.match(/printServiceReport\s*\(\s*['"]([^'"]+)['"]\s*\)/i);
+    if(daily)dailyPrint();
+    else if(comprehensive)comprehensivePrint();
+    else if(dashboardDaily)dashboardDailyPrint();
+    else if(match)pagePrint(match[1]);
+    else {const active=document.querySelector('.page.active');if(active)pagePrint(active.id);}
+  },true);
+})();
+</script>
+
+<!-- Mobile bottom dock: hide only during touch outside its controls. -->
+<style id="sgc-mobile-dock-touch-autohide">
+@media (max-width:760px){
+  #businessApp .topbar.sgc-dock-touch-hidden{
+    transform:translateY(calc(100% + 10px))!important;
+    opacity:0!important;
+    pointer-events:none!important;
+    transition:transform .22s ease,opacity .18s ease!important;
+  }
+  #businessApp .topbar{
+    transition:transform .22s ease,opacity .18s ease!important;
+    will-change:transform;
+  }
+}
+@media (min-width:761px){
+  #businessApp .topbar.sgc-dock-touch-hidden{transform:none!important;opacity:1!important;pointer-events:auto!important}
+}
+@media print{
+  #businessApp .topbar.sgc-dock-touch-hidden{display:none!important}
+}
+</style>
+<script id="sgc-mobile-dock-touch-autohide-js">
+(function(){
+  'use strict';
+  function init(){
+    const dock=document.querySelector('#businessApp .topbar');
+    if(!dock || dock.dataset.sgcTouchAutoHide==='1') return;
+    dock.dataset.sgcTouchAutoHide='1';
+    if(!window.matchMedia || !window.matchMedia('(max-width:760px)').matches) return;
+
+    const activeOutsideTouches=new Set();
+    let restoreTimer=0, scrollTimer=0;
+    const inDock=(target)=>!!(target && target.closest && target.closest('#businessApp .topbar'));
+    const hide=()=>dock.classList.add('sgc-dock-touch-hidden');
+    const show=()=>dock.classList.remove('sgc-dock-touch-hidden');
+    const restoreSoon=(delay)=>{
+      clearTimeout(restoreTimer);
+      restoreTimer=setTimeout(()=>{if(activeOutsideTouches.size===0)show();},delay);
+    };
+
+    document.addEventListener('touchstart',function(e){
+      if(!window.matchMedia('(max-width:760px)').matches) return;
+      if(inDock(e.target)) return;
+      for(const touch of Array.from(e.changedTouches||[])) activeOutsideTouches.add(touch.identifier);
+      if(activeOutsideTouches.size){clearTimeout(restoreTimer);hide();}
+    },{passive:true,capture:true});
+
+    document.addEventListener('touchend',function(e){
+      for(const touch of Array.from(e.changedTouches||[])) activeOutsideTouches.delete(touch.identifier);
+      if(activeOutsideTouches.size===0) restoreSoon(160);
+    },{passive:true,capture:true});
+
+    document.addEventListener('touchcancel',function(e){
+      for(const touch of Array.from(e.changedTouches||[])) activeOutsideTouches.delete(touch.identifier);
+      if(activeOutsideTouches.size===0) restoreSoon(120);
+    },{passive:true,capture:true});
+
+    /* Keep the dock tucked away during momentum scrolling, then restore it. */
+    document.addEventListener('scroll',function(){
+      if(!window.matchMedia('(max-width:760px)').matches) return;
+      hide();
+      clearTimeout(scrollTimer);
+      scrollTimer=setTimeout(()=>{if(activeOutsideTouches.size===0)show();},520);
+    },{passive:true,capture:true});
+
+    /* Dock controls themselves must stay visible and fully usable. */
+    dock.addEventListener('touchstart',function(){
+      clearTimeout(restoreTimer);
+      show();
+    },{passive:true});
+    dock.addEventListener('click',function(){
+      clearTimeout(restoreTimer);
+      show();
+    },true);
+    window.addEventListener('resize',function(){
+      clearTimeout(restoreTimer);clearTimeout(scrollTimer);
+      if(window.matchMedia('(max-width:760px)').matches) show();
+      else show();
+    },{passive:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+
+
 </body>
 </html>
