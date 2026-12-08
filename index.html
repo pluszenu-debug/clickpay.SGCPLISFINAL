@@ -6259,7 +6259,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
   html,body { background:#fff!important; color:#111!important; }
   body>*:not(#sgcPrintRoot) { display:none!important; visibility:hidden!important; }
   #sgcPrintRoot { display:block!important; visibility:visible!important; position:static!important; width:100%!important; margin:0!important; padding:10mm!important; background:#fff!important; color:#111!important; }
-  #sgcPrintRoot * { visibility:visible!important; color:#111!important; text-shadow:none!important; box-shadow:none!important; }
+  #sgcPrintRoot * { visibility:visible!important; color:#111!important; text-shadow:none!important; box-shadow:none!important; filter:grayscale(1)!important;-webkit-filter:grayscale(1)!important;border-color:#888!important; }
+  #sgcPrintRoot,#sgcPrintRoot *{background-image:none!important}
+  #sgcPrintRoot{background:#fff!important}
+  #sgcPrintRoot th,#sgcPrintRoot td,#sgcPrintRoot .panel,#sgcPrintRoot .stat,#sgcPrintRoot .badge,#sgcPrintRoot .result-box,#sgcPrintRoot .calc{background:#fff!important}
   #sgcPrintRoot .no-print,#sgcPrintRoot button,#sgcPrintRoot .btn,#sgcPrintRoot .toolbar,#sgcPrintRoot .service-report-tools { display:none!important; }
   #sgcPrintRoot table { width:100%!important; min-width:0!important; border-collapse:collapse!important; }
   #sgcPrintRoot th,#sgcPrintRoot td { border:1px solid #aaa!important; white-space:normal!important; font-size:9pt!important; padding:5px!important; }
@@ -6320,7 +6323,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
       .page th,.page td{color:#111!important;border:1px solid #aaa!important;padding:5px!important;font-size:9pt!important;white-space:normal!important}
       .page h1,.page h2,.page h3,.page h4,.page p,.page span,.page small,.page strong,.page label{color:#111!important}
       .page .panel,.page .stat{background:#fff!important;border:1px solid #bbb!important;color:#111!important}
-      .page svg,.page img{max-width:100%!important}.no-print,button,.btn,.toolbar,.service-report-tools{display:none!important}
+      .page svg,.page img{max-width:100%!important;filter:grayscale(1)!important}
+      #sgcPrintRoot,#sgcPrintRoot *{filter:grayscale(1)!important;-webkit-filter:grayscale(1)!important;background-image:none!important;text-shadow:none!important;box-shadow:none!important}
+      #sgcPrintRoot *{color:#111!important;border-color:#888!important}
+      #sgcPrintRoot{background:#fff!important}
+      #sgcPrintRoot th,#sgcPrintRoot td,#sgcPrintRoot .panel,#sgcPrintRoot .stat,#sgcPrintRoot .badge,#sgcPrintRoot .result-box,#sgcPrintRoot .calc{background:#fff!important}
+      .no-print,button,.btn,.toolbar,.service-report-tools{display:none!important}
       @page{size:auto;margin:10mm}
     `;
     const safeTitle=String(title||'Business Report').replace(/[<>]/g,'');
@@ -6387,15 +6395,32 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 <!-- Mobile bottom dock: hide only during touch outside its controls. -->
 <style id="sgc-mobile-dock-touch-autohide">
 @media (max-width:760px){
-  #businessApp .topbar.sgc-dock-touch-hidden{
-    transform:translateY(calc(100% + 10px))!important;
-    opacity:0!important;
-    pointer-events:none!important;
-    transition:transform .22s ease,opacity .18s ease!important;
-  }
   #businessApp .topbar{
-    transition:transform .22s ease,opacity .18s ease!important;
+    transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s ease!important;
     will-change:transform;
+    touch-action:pan-y;
+  }
+  @keyframes sgcDockHandlePulse{0%,100%{opacity:.55;transform:translateX(-50%) scaleX(.88)}50%{opacity:1;transform:translateX(-50%) scaleX(1.08)}}
+  /* A small visible pull-tab remains at the screen edge when the dock is tucked away. */
+  #businessApp .topbar.sgc-dock-touch-hidden{
+    transform:translateY(calc(100% - 19px))!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  #businessApp .topbar.sgc-dock-touch-hidden:before{
+    content:'';
+    position:absolute;
+    left:50%;top:4px;transform:translateX(-50%);
+    width:58px;height:6px;border-radius:10px;
+    background:linear-gradient(90deg,#8ddcff,#ffffff,#8ddcff);
+    box-shadow:0 0 8px #56c8ff99,0 1px 5px #0003;
+    animation:sgcDockHandlePulse 1.35s ease-in-out infinite;
+    pointer-events:none;
+  }
+  #businessApp .topbar.sgc-dock-touch-hidden:after{
+    content:'';
+    position:absolute;left:0;right:0;top:-10px;height:30px;
+    pointer-events:auto;
   }
 }
 @media (min-width:761px){
@@ -6410,58 +6435,58 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
   'use strict';
   function init(){
     const dock=document.querySelector('#businessApp .topbar');
-    if(!dock || dock.dataset.sgcTouchAutoHide==='1') return;
-    dock.dataset.sgcTouchAutoHide='1';
-    if(!window.matchMedia || !window.matchMedia('(max-width:760px)').matches) return;
+    if(!dock || dock.dataset.sgcTouchAutoHide==='2') return;
+    dock.dataset.sgcTouchAutoHide='2';
+    const mobile=()=>window.matchMedia && window.matchMedia('(max-width:760px)').matches;
+    if(!mobile()) return;
 
-    const activeOutsideTouches=new Set();
-    let restoreTimer=0, scrollTimer=0;
-    const inDock=(target)=>!!(target && target.closest && target.closest('#businessApp .topbar'));
-    const hide=()=>dock.classList.add('sgc-dock-touch-hidden');
-    const show=()=>dock.classList.remove('sgc-dock-touch-hidden');
-    const restoreSoon=(delay)=>{
-      clearTimeout(restoreTimer);
-      restoreTimer=setTimeout(()=>{if(activeOutsideTouches.size===0)show();},delay);
-    };
+    const HIDDEN='sgc-dock-touch-hidden';
+    let startY=null,startX=null,dragging=false,dragStartHidden=false;
+    const hide=()=>dock.classList.add(HIDDEN);
+    const show=()=>dock.classList.remove(HIDDEN);
 
-    document.addEventListener('touchstart',function(e){
-      if(!window.matchMedia('(max-width:760px)').matches) return;
-      if(inDock(e.target)) return;
-      for(const touch of Array.from(e.changedTouches||[])) activeOutsideTouches.add(touch.identifier);
-      if(activeOutsideTouches.size){clearTimeout(restoreTimer);hide();}
-    },{passive:true,capture:true});
+    /* Start tucked away. It will remain there until the user deliberately drags the handle. */
+    hide();
 
-    document.addEventListener('touchend',function(e){
-      for(const touch of Array.from(e.changedTouches||[])) activeOutsideTouches.delete(touch.identifier);
-      if(activeOutsideTouches.size===0) restoreSoon(160);
-    },{passive:true,capture:true});
-
-    document.addEventListener('touchcancel',function(e){
-      for(const touch of Array.from(e.changedTouches||[])) activeOutsideTouches.delete(touch.identifier);
-      if(activeOutsideTouches.size===0) restoreSoon(120);
-    },{passive:true,capture:true});
-
-    /* Keep the dock tucked away during momentum scrolling, then restore it. */
-    document.addEventListener('scroll',function(){
-      if(!window.matchMedia('(max-width:760px)').matches) return;
-      hide();
-      clearTimeout(scrollTimer);
-      scrollTimer=setTimeout(()=>{if(activeOutsideTouches.size===0)show();},520);
-    },{passive:true,capture:true});
-
-    /* Dock controls themselves must stay visible and fully usable. */
-    dock.addEventListener('touchstart',function(){
-      clearTimeout(restoreTimer);
-      show();
+    dock.addEventListener('touchstart',function(e){
+      if(!mobile()) return;
+      const t=e.changedTouches&&e.changedTouches[0];
+      if(!t) return;
+      const rect=dock.getBoundingClientRect();
+      const handleZone= t.clientY <= rect.top+30;
+      /* Only the small handle strip starts a drag; ordinary buttons remain normal controls. */
+      if(!handleZone) return;
+      startY=t.clientY; startX=t.clientX; dragging=true;
+      dragStartHidden=dock.classList.contains(HIDDEN);
     },{passive:true});
-    dock.addEventListener('click',function(){
-      clearTimeout(restoreTimer);
-      show();
-    },true);
+
+    dock.addEventListener('touchmove',function(e){
+      if(!dragging||startY===null) return;
+      const t=e.changedTouches&&e.changedTouches[0];
+      if(!t) return;
+      const dy=t.clientY-startY, dx=t.clientX-startX;
+      if(Math.abs(dx)>Math.abs(dy)*1.2) return;
+      /* Reveal only on an intentional upward pull; close only on a downward pull. */
+      if(dragStartHidden && dy < -24) show();
+      else if(!dragStartHidden && dy > 24) hide();
+    },{passive:true});
+
+    function finish(e){
+      if(!dragging) return;
+      const t=e.changedTouches&&e.changedTouches[0];
+      if(t){
+        const dy=t.clientY-startY;
+        if(dragStartHidden){ if(dy < -42) show(); else hide(); }
+        else { if(dy > 42) hide(); else show(); }
+      }
+      dragging=false; startY=null; startX=null;
+    }
+    dock.addEventListener('touchend',finish,{passive:true});
+    dock.addEventListener('touchcancel',finish,{passive:true});
+
+    /* No tap, outside touch, or page scroll can automatically open the dock. */
     window.addEventListener('resize',function(){
-      clearTimeout(restoreTimer);clearTimeout(scrollTimer);
-      if(window.matchMedia('(max-width:760px)').matches) show();
-      else show();
+      if(mobile()) hide(); else show();
     },{passive:true});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
