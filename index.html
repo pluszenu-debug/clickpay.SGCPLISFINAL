@@ -3102,8 +3102,26 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{addStyles()
     if(old)appState.cutting=appState.cutting.map(x=>x.id===id?rec:x);else appState.cutting.push(rec);
     const linked={id:prod?.id||'prod_cut_'+id,date,batchName:`CUT-${id.slice(-8)} • ${category}`,productName,productId:product.id,quantity:totalQty,unitPrice,stockId,usedStockKg:totalKg,cuttingKgUsed:totalKg,unitCostKg,laborCost:prod?.laborCost||0,otherCost:prod?.otherCost||0,totalCost:materialCost+num(prod?.laborCost)+num(prod?.otherCost),expRevenue:totalQty*unitPrice,expProfit:totalQty*unitPrice-(materialCost+num(prod?.laborCost)+num(prod?.otherCost)),sourceCuttingId:id,category};
     if(prod)appState.production=appState.production.map(p=>p.id===prod.id?linked:p);else appState.production.push(linked);
-    if(old){const oldProduct=(appState.products||[]).find(x=>x.id===old.productId)||productByName(old.productName);oldProduct.cutStockQty=Math.max(0,num(oldProduct.cutStockQty)-num(old.totalQty));}
-    product.cutStockQty=Math.max(0,num(product.cutStockQty))+totalQty;
+    // Keep sewing transfers intact when a cutting batch is edited.
+    // cutStockQty is the CURRENT remaining stock, not the original batch total.
+    // Therefore apply only the difference between the edited and previous batch.
+    if(old){
+      const oldProduct=(appState.products||[]).find(x=>x.id===old.productId)||productByName(old.productName);
+      if(oldProduct && oldProduct.id===product.id){
+        oldProduct.cutStockQty=Math.max(0,num(oldProduct.cutStockQty)+(totalQty-num(old.totalQty)));
+      }else{
+        // If the product changes, return only the untransferred remainder
+        // of the old batch; quantities already sent to sewing stay there.
+        if(oldProduct){
+          const alreadyTransferred=Math.max(0,num(old.totalQty)-Math.max(0,num(oldProduct.cutStockQty)));
+          const oldRemaining=Math.max(0,num(old.totalQty)-alreadyTransferred);
+          oldProduct.cutStockQty=Math.max(0,num(oldProduct.cutStockQty)-Math.min(oldRemaining,num(oldProduct.cutStockQty)));
+        }
+        product.cutStockQty=Math.max(0,num(product.cutStockQty))+totalQty;
+      }
+    }else{
+      product.cutStockQty=Math.max(0,num(product.cutStockQty))+totalQty;
+    }
     product.avgUnitCost=totalQty?linked.totalCost/totalQty:0;
     if(typeof saveSystemState==='function')saveSystemState();else localStorage.setItem('clickpaye_garment_platinum_state',JSON.stringify(appState));
     closeAppModal();renderCuttingTable();if(typeof renderProductionTable==='function')renderProductionTable();if(typeof renderProductsTable==='function')renderProductsTable();if(typeof showToast==='function')showToast(t('የቆረጣ መረጃ ተመዝግቧል፤ እስቶክና ፕሮዳክሽን ተዘምነዋል።','Cutting saved; stock and production updated.'));
