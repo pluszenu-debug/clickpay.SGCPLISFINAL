@@ -752,7 +752,7 @@ th{background:linear-gradient(90deg,#e5f4f5,#f3f8fa);color:#245566}body.dark-the
       </div>
       <div class="field">
         <label data-i18n="lbl_plan_target">የገቢ ግብ (Target Revenue ETB)</label>
-        <input type="number" id="planTargetAmount" required placeholder="500000">
+        <input type="number" id="planTargetAmount" required placeholder="500000" step="any">
       </div>
       <div class="field full">
         <button type="submit" class="btn primary" data-i18n="btn_set_plan">🎯 እቅድ አስቀምጥ</button>
@@ -1632,15 +1632,15 @@ function openStockModal() {
       </div>
       <div class="field">
         <label>ዩኒት ኮስት (በKg)</label>
-        <input type="number" step="0.01" id="stkUnitCost" required placeholder="0.00">
+        <input type="number" step="any" id="stkUnitCost" required placeholder="0.00">
       </div>
       <div class="field">
         <label>መጠን በኪሎ (Quantity Kg)</label>
-        <input type="number" step="0.01" id="stkQtyKg" required placeholder="0.00">
+        <input type="number" step="any" id="stkQtyKg" required placeholder="0.00">
       </div>
       <div class="field">
         <label>ትንሹ የማስጠንቀቂያ ሌቭል (Kg)</label>
-        <input type="number" step="0.01" id="stkMinAlert" required placeholder="10">
+        <input type="number" step="any" id="stkMinAlert" required placeholder="10">
       </div>
       <div class="field full">
         <label>ኖት / ማስታወሻ</label>
@@ -1697,7 +1697,7 @@ function openTransferModal() {
       </div>
       <div class="field full">
         <label>የሚዛወረው መጠን (በኪሎ Kg)</label>
-        <input type="number" step="0.01" id="transferQtyKg" required placeholder="0.00">
+        <input type="number" step="any" id="transferQtyKg" required placeholder="0.00">
       </div>
       <div class="field full">
         <button type="submit" class="btn orange">🔄 ወደ ጋርመንት አዘዋውር</button>
@@ -1780,7 +1780,7 @@ function openProductionModal() {
       </div>
       <div class="field">
         <label>የሚመረተው ብዛት (Pcs)</label>
-        <input type="number" id="prodQty" required placeholder="100">
+        <input type="number" id="prodQty" required placeholder="100" step="any">
       </div>
       <div class="field">
         <label>ጥቅም ላይ የሚውል ስቶክ (Kg)</label>
@@ -1788,11 +1788,11 @@ function openProductionModal() {
       </div>
       <div class="field">
         <label>የሚያስፈልገው ስቶክ መጠን (Kg)</label>
-        <input type="number" step="0.01" id="prodStockQtyKg" required placeholder="10.5">
+        <input type="number" step="any" id="prodStockQtyKg" required placeholder="10.5">
       </div>
       <div class="field">
         <label>ተጨማሪ ወጪዎች (labor/etc ETB)</label>
-        <input type="number" step="0.01" id="prodExtraCost" value="0">
+        <input type="number" step="any" id="prodExtraCost" value="0">
       </div>
       <div class="field full">
         <button type="submit" class="btn primary">⚙️ ምርት መዝግብ እና ከስቶክ ቀንስ</button>
@@ -1806,7 +1806,7 @@ function saveProductionRecord(e) {
   e.preventDefault();
   const batchName = document.getElementById("prodBatchName").value.trim();
   const productId = document.getElementById("prodProductId").value;
-  const qty = parseInt(document.getElementById("prodQty").value) || 0;
+  const qty = parseFloat(document.getElementById("prodQty").value) || 0;
   const stockId = document.getElementById("prodStockId").value;
   const neededKg = parseFloat(document.getElementById("prodStockQtyKg").value) || 0;
   const extraCost = parseFloat(document.getElementById("prodExtraCost").value) || 0;
@@ -1896,19 +1896,19 @@ function openSalesModal() {
       </div>
       <div class="field">
         <label>ብዛት</label>
-        <input type="number" id="saleQty" required placeholder="10" oninput="calculateSaleTotal()">
+        <input type="number" id="saleQty" required placeholder="10" oninput="calculateSaleTotal()" step="any">
       </div>
       <div class="field">
         <label>የአንዱ ዋጋ (ETB)</label>
-        <input type="number" step="0.01" id="saleUnitPrice" required placeholder="450" oninput="calculateSaleTotal()">
+        <input type="number" step="any" id="saleUnitPrice" required placeholder="450" oninput="calculateSaleTotal()">
       </div>
       <div class="field">
         <label>አጠቃላይ ዋጋ (ETB)</label>
-        <input type="number" step="0.01" id="saleTotalPrice" readonly>
+        <input type="number" step="any" id="saleTotalPrice" readonly>
       </div>
       <div class="field">
         <label>የምርት ወጪ በአንዱ (Cost per unit ETB)</label>
-        <input type="number" step="0.01" id="saleUnitCost" value="250">
+        <input type="number" step="any" id="saleUnitCost" value="250">
       </div>
       <div class="field full">
         <button type="submit" class="btn primary">💰 ሽያጭ መዝግብ</button>
@@ -1936,7 +1936,7 @@ function saveSaleRecord(e) {
   e.preventDefault();
   const cName = document.getElementById("saleCustName").value;
   const pId = document.getElementById("saleProductId").value;
-  const qty = parseInt(document.getElementById("saleQty").value) || 0;
+  const qty = parseFloat(document.getElementById("saleQty").value) || 0;
   const uPrice = parseFloat(document.getElementById("saleUnitPrice").value) || 0;
   const uCost = parseFloat(document.getElementById("saleUnitCost").value) || 0;
 
@@ -2011,7 +2011,7 @@ function openExpenseModal() {
       </div>
       <div class="field">
         <label>የወጪ መጠን (ETB)</label>
-        <input type="number" step="0.01" id="expAmount" required placeholder="0.00">
+        <input type="number" step="any" id="expAmount" required placeholder="0.00">
       </div>
       <div class="field full">
         <label>መግለጫ (Description)</label>
@@ -2075,7 +2075,7 @@ function openProductModal() {
     <form onsubmit="saveProductItem(event)" class="form-grid">
       <div class="field"><label>የምርት ስም</label><input id="pName" required placeholder="ለምሳሌ፦ ሸሚዝ"></div>
       <div class="field"><label>ካታጎሪ</label><input id="pCat" value="ያለቀለት ምርት"></div>
-      <div class="field full"><label>የአንድ ፍሬ ዋጋ (ETB)</label><input type="number" step="0.01" id="pPrice" required placeholder="500"></div>
+      <div class="field full"><label>የአንድ ፍሬ ዋጋ (ETB)</label><input type="number" step="any" id="pPrice" required placeholder="500"></div>
       <div class="field full"><button type="submit" class="btn primary">💾 ሴቭ አድርግ</button></div>
     </form>
   `;
@@ -2115,9 +2115,9 @@ function openOrderModal() {
     <form onsubmit="saveOrderItem(event)" class="form-grid">
       <div class="field"><label>የደንበኛ ስም</label><input id="ordCust" required placeholder="አበበ"></div>
       <div class="field"><label>የምርት ስም</label><input id="ordProd" required placeholder="ቲሸርት"></div>
-      <div class="field"><label>ብዛት</label><input type="number" id="ordQty" required placeholder="50"></div>
-      <div class="field"><label>የአንዱ ዋጋ (ETB)</label><input type="number" step="0.01" id="ordPrice" required placeholder="400"></div>
-      <div class="field"><label>የምርት ወጪ በአንዱ (Cost ETB)</label><input type="number" step="0.01" id="ordCost" value="200"></div>
+      <div class="field"><label>ብዛት</label><input type="number" id="ordQty" required placeholder="50" step="any"></div>
+      <div class="field"><label>የአንዱ ዋጋ (ETB)</label><input type="number" step="any" id="ordPrice" required placeholder="400"></div>
+      <div class="field"><label>የምርት ወጪ በአንዱ (Cost ETB)</label><input type="number" step="any" id="ordCost" value="200"></div>
       <div class="field"><label>ስታተስ</label><select id="ordStatus"><option value="Pending">Pending</option><option value="Completed">Completed</option></select></div>
       <div class="field full"><button type="submit" class="btn primary">🛒 ኦርደር ሴቭ አድርግ</button></div>
     </form>
@@ -2127,7 +2127,7 @@ function openOrderModal() {
 
 function saveOrderItem(e) {
   e.preventDefault();
-  const qty = parseInt(document.getElementById("ordQty").value) || 0;
+  const qty = parseFloat(document.getElementById("ordQty").value) || 0;
   const price = parseFloat(document.getElementById("ordPrice").value) || 0;
   const cost = parseFloat(document.getElementById("ordCost").value) || 0;
   const total = qty * price;
@@ -2242,7 +2242,7 @@ function openEmployeeModal() {
       <div class="field"><label>ስልክ</label><input id="ePhone" required></div>
       <div class="field"><label>የስራ ድርሻ</label><input id="eRole" placeholder="ሰፊ፣ ቆራጭ..."></div>
       <div class="field"><label>የክፍያ ቆይታ</label><select id="eCycle"><option value="Weekly">Weekly (በሳምንት)</option><option value="Monthly">Monthly (በወር)</option></select></div>
-      <div class="field full"><label>የክፍያ መጠን (ETB)</label><input type="number" step="0.01" id="eSalary" required></div>
+      <div class="field full"><label>የክፍያ መጠን (ETB)</label><input type="number" step="any" id="eSalary" required></div>
       <div class="field full"><button type="submit" class="btn primary">👷 ሰራተኛ ጨምር</button></div>
     </form>
   `;
@@ -2637,11 +2637,11 @@ function openStockModal(editId=null){
   <div class="field"><label>${tLabel("ሎኬሽን","Location")}</label><select id="stkLocation"><option value="መጋዘን (Warehouse)">መጋዘን (Warehouse)</option><option value="ጋርመንት (Garment)">ጋርመንት (Garment)</option></select></div>
   <div class="field"><label>${tLabel("ካታጎሪ","Category")}</label><select id="stkCategory"><option value="ፋብሪክ">ፋብሪክ / Fabric</option><option value="ያለቀለት ምርት">ያለቀለት ምርት / Finished</option><option value="አክሰሰሪ">አክሰሰሪ / Accessories</option></select></div>
   <div class="field"><label>${tLabel("ሳይዝ","Size")}</label><input id="stkSize" value="${old?.size||""}" placeholder="Roll, M, L"></div>
-  <div class="field"><label>${tLabel("የአንድ ኪሎ ዋጋ","Cost per kg")}</label><input type="number" step="0.01" id="stkUnitCost" required value="${old?.unitCostKg||""}" oninput="calcStockCostBox()"></div>
-  <div class="field"><label>${old?tLabel("አሁን ያለ ኪሎ","Current kg"):tLabel("ቀድሞ ያለ ኪሎ","Previous kg")}</label><input type="number" step="0.01" id="stkPreviousKg" value="${old?.qtyKg||0}" ${old?"readonly":""}></div>
-  <div class="field"><label>${tLabel("አዲስ የገባ ኪሎ","Newly added kg")}</label><input type="number" step="0.01" id="stkQtyKg" required value="${old?0:""}" oninput="calcStockCostBox()"></div>
+  <div class="field"><label>${tLabel("የአንድ ኪሎ ዋጋ","Cost per kg")}</label><input type="number" step="any" id="stkUnitCost" required value="${old?.unitCostKg||""}" oninput="calcStockCostBox()"></div>
+  <div class="field"><label>${old?tLabel("አሁን ያለ ኪሎ","Current kg"):tLabel("ቀድሞ ያለ ኪሎ","Previous kg")}</label><input type="number" step="any" id="stkPreviousKg" value="${old?.qtyKg||0}" ${old?"readonly":""}></div>
+  <div class="field"><label>${tLabel("አዲስ የገባ ኪሎ","Newly added kg")}</label><input type="number" step="any" id="stkQtyKg" required value="${old?0:""}" oninput="calcStockCostBox()"></div>
   <div class="field"><label>${tLabel("የአዲሱ እስቶክ ዋጋ (ቦክስ ላይ)","New stock cost")}</label><input id="stkAddedCostBox" readonly value="0.00 ETB"></div>
-  <div class="field"><label>${tLabel("ትንሹ ማስጠንቀቂያ (Kg)","Low stock alert (kg)")}</label><input type="number" step="0.01" id="stkMinAlert" required value="${old?.minAlertKg||10}"></div>
+  <div class="field"><label>${tLabel("ትንሹ ማስጠንቀቂያ (Kg)","Low stock alert (kg)")}</label><input type="number" step="any" id="stkMinAlert" required value="${old?.minAlertKg||10}"></div>
   <div class="field full"><label>${tLabel("ማስታወሻ","Notes")}</label><textarea id="stkNote">${old?.note||""}</textarea></div>
   <div class="field full"><button type="submit" class="btn primary">${old?tLabel("አብዴት አድርግ","Update stock"):tLabel("እስቶክ ጨምር","Add stock")}</button></div></form>`;
   openAppModal(old?tLabel("እስቶክ አስተካክል","Edit stock"):tLabel("አዲስ እስቶክ መዝግብ","New stock entry"),html);
@@ -2670,13 +2670,13 @@ function openProductionModal(editId=null){
   <div class="field"><label>${tLabel("ቀን","Date")}</label><input type="date" id="prodDate" required value="${old?.date||new Date().toISOString().slice(0,10)}"></div>
   <div class="field"><label>${tLabel("የምርት ስም / ባች","Product / batch name")}</label><input id="prodBatchName" required value="${old?.batchName||""}"></div>
   <div class="field"><label>${tLabel("የምርት አይነት","Product type")}</label><select id="prodProductId" required>${products}</select></div>
-  <div class="field"><label>${tLabel("አጠቃላይ የምርት ብዛት","Total produced quantity")}</label><input type="number" min="1" id="prodQty" required value="${old?.quantity||""}" oninput="calculateProductionSummary()"></div>
-  <div class="field"><label>${tLabel("የአንድ ፍሬ ዋጋ","Selling price per piece")}</label><input type="number" step="0.01" id="prodUnitPrice" required value="${old?.unitPrice??""}" oninput="calculateProductionSummary()"></div>
+  <div class="field"><label>${tLabel("አጠቃላይ የምርት ብዛት","Total produced quantity")}</label><input type="number" min="1" id="prodQty" required value="${old?.quantity||""}" oninput="calculateProductionSummary()" step="any"></div>
+  <div class="field"><label>${tLabel("የአንድ ፍሬ ዋጋ","Selling price per piece")}</label><input type="number" step="any" id="prodUnitPrice" required value="${old?.unitPrice??""}" oninput="calculateProductionSummary()"></div>
   <div class="field"><label>${tLabel("ጨርቅ የሚወሰድበት እስቶክ","Fabric stock")}</label><select id="prodStockId" required>${stocks}</select></div>
-  <div class="field"><label>${tLabel("ጠቅላላ ኪሎ","Total kg used")}</label><input type="number" step="0.01" id="prodStockQtyKg" required value="${old?.usedStockKg||""}" oninput="calculateProductionSummary()"></div>
-  <div class="field"><label>${tLabel("የአንድ ኪሎ ዋጋ","Cost per kg")}</label><input type="number" step="0.01" id="prodKgCost" required value="${old?.unitCostKg||""}" oninput="calculateProductionSummary()"></div>
-  <div class="field"><label>${tLabel("የሰራተኛ ወጪ","Labor cost")}</label><input type="number" step="0.01" id="prodLaborCost" value="${old?.laborCost||0}" oninput="calculateProductionSummary()"></div>
-  <div class="field"><label>${tLabel("ሌሎች ወጪዎች","Other costs")}</label><input type="number" step="0.01" id="prodOtherCost" value="${old?.otherCost??old?.extraCost??0}" oninput="calculateProductionSummary()"></div>
+  <div class="field"><label>${tLabel("ጠቅላላ ኪሎ","Total kg used")}</label><input type="number" step="any" id="prodStockQtyKg" required value="${old?.usedStockKg||""}" oninput="calculateProductionSummary()"></div>
+  <div class="field"><label>${tLabel("የአንድ ኪሎ ዋጋ","Cost per kg")}</label><input type="number" step="any" id="prodKgCost" required value="${old?.unitCostKg||""}" oninput="calculateProductionSummary()"></div>
+  <div class="field"><label>${tLabel("የሰራተኛ ወጪ","Labor cost")}</label><input type="number" step="any" id="prodLaborCost" value="${old?.laborCost||0}" oninput="calculateProductionSummary()"></div>
+  <div class="field"><label>${tLabel("ሌሎች ወጪዎች","Other costs")}</label><input type="number" step="any" id="prodOtherCost" value="${old?.otherCost??old?.extraCost??0}" oninput="calculateProductionSummary()"></div>
   <div class="field full"><div class="calc-grid"><div class="calc"><span>${tLabel("ጠቅላላ ወጪ","Total cost")}</span><strong id="prodCalcCost">0 ETB</strong></div><div class="calc"><span>${tLabel("ጠቅላላ ገቢ","Total revenue")}</span><strong id="prodCalcRevenue">0 ETB</strong></div><div class="calc"><span>${tLabel("ትርፍ / ኪሳራ","Profit / loss")}</span><strong id="prodCalcProfit">0 ETB</strong></div><div class="calc"><span>${tLabel("ትርፍ %","Profit %")}</span><strong id="prodCalcPercent">0%</strong></div></div></div>
   <div class="field full"><button type="submit" class="btn primary">${old?tLabel("አብዴት አድርግ","Update production"):tLabel("ምርት መዝግብ","Save production")}</button></div></form>`;
   openAppModal(old?tLabel("ምርት አስተካክል","Edit production"):tLabel("አዲስ ምርት መዝግብ","New production"),html);
@@ -2696,7 +2696,7 @@ function calculateProductionSummary(){
 function saveProductionRecord(e,editId=""){
   e.preventDefault();
   const batchName=document.getElementById("prodBatchName").value.trim(),productId=document.getElementById("prodProductId").value,product=appState.products.find(p=>p.id===productId),stockId=document.getElementById("prodStockId").value,stock=appState.stock.find(st=>st.id===stockId);
-  const qty=parseInt(document.getElementById("prodQty").value)||0,kg=parseFloat(document.getElementById("prodStockQtyKg").value)||0,kgCost=parseFloat(document.getElementById("prodKgCost").value)||0,unitPrice=parseFloat(document.getElementById("prodUnitPrice").value)||0,labor=parseFloat(document.getElementById("prodLaborCost").value)||0,other=parseFloat(document.getElementById("prodOtherCost").value)||0,date=document.getElementById("prodDate").value;
+  const qty=parseFloat(document.getElementById("prodQty").value)||0,kg=parseFloat(document.getElementById("prodStockQtyKg").value)||0,kgCost=parseFloat(document.getElementById("prodKgCost").value)||0,unitPrice=parseFloat(document.getElementById("prodUnitPrice").value)||0,labor=parseFloat(document.getElementById("prodLaborCost").value)||0,other=parseFloat(document.getElementById("prodOtherCost").value)||0,date=document.getElementById("prodDate").value;
   const previous=editId?appState.production.find(p=>p.id===editId):null;
   if(!product||!stock||qty<=0||kg<0||kgCost<0){showToast(tLabel("እባክዎ ሁሉንም መረጃ በትክክል ያስገቡ","Please enter valid production details"));return;}
   const oldStock=previous?appState.stock.find(st=>st.id===previous.stockId):null;
@@ -2736,9 +2736,9 @@ function openSalesModal(editId=null){
   <div class="field"><label>${tLabel("የደንበኛ ስም (አማራጭ)","Customer (optional)")}</label><select id="saleCustName"><option value="">${tLabel("ደንበኛ ይምረጡ","Select customer")}</option>${custOptions}<option value="Cash Customer">Cash Customer</option></select></div>
   <div class="field"><label>${tLabel("የምርት አይነት","Product")}</label><select id="saleProductId" required onchange="autoFillSalePrice(this.value)">${products}</select></div>
   <div class="field"><label>${tLabel("የሽያጭ መለኪያ","Sale unit")}</label><select id="saleUnit" onchange="calculateSaleTotal()"><option value="piece">${tLabel("በፍሬ","Piece")}</option><option value="dozen">${tLabel("በደርዘን (12)","Dozen (12)")}</option></select></div>
-  <div class="field"><label>${tLabel("የሚሸጥ ብዛት","Quantity")}</label><input type="number" min="1" id="saleQty" required value="${old?.displayQty||old?.qty||1}" oninput="calculateSaleTotal()"></div>
-  <div class="field"><label>${tLabel("የአንድ ፍሬ ዋጋ","Unit price")}</label><input type="number" step="0.01" id="saleUnitPrice" required value="${old?.unitPrice||""}" oninput="calculateSaleTotal()"></div>
-  <div class="field"><label>${tLabel("የምርት ወጪ በአንዱ","Unit production cost")}</label><input type="number" step="0.01" id="saleUnitCost" required value="${old?.unitCost??""}" oninput="calculateSaleTotal()"></div>
+  <div class="field"><label>${tLabel("የሚሸጥ ብዛት","Quantity")}</label><input type="number" min="1" id="saleQty" required value="${old?.displayQty||old?.qty||1}" oninput="calculateSaleTotal()" step="any"></div>
+  <div class="field"><label>${tLabel("የአንድ ፍሬ ዋጋ","Unit price")}</label><input type="number" step="any" id="saleUnitPrice" required value="${old?.unitPrice||""}" oninput="calculateSaleTotal()"></div>
+  <div class="field"><label>${tLabel("የምርት ወጪ በአንዱ","Unit production cost")}</label><input type="number" step="any" id="saleUnitCost" required value="${old?.unitCost??""}" oninput="calculateSaleTotal()"></div>
   <div class="field"><label>${tLabel("የክፍያ አይነት","Payment method")}</label><select id="salePayment"><option>Cash</option><option>Bank Transfer</option><option>Telebirr</option><option>Credit</option></select></div>
   <div class="field"><label>${tLabel("የደንበኛ ስልክ","Customer phone")}</label><input id="salePhone" value="${old?.phone||""}"></div>
   <div class="field"><label>${tLabel("አድራሻ","Address")}</label><input id="saleAddress" value="${old?.address||""}"></div>
@@ -2794,7 +2794,7 @@ function renderProductsTable(){
 }
 function openProductModal(editId=null){
   const old=editId?appState.products.find(p=>p.id===editId):null;
-  const html=`<form onsubmit="saveProductItem(event,'${editId||""}')" class="form-grid"><div class="field"><label>${tLabel("የምርት ስም","Product name")}</label><input id="pName" required value="${old?.name||""}"></div><div class="field"><label>${tLabel("ካታጎሪ","Category")}</label><input id="pCat" value="${old?.category||"ያለቀለት ምርት"}"></div><div class="field full"><label>${tLabel("የአንድ ፍሬ ዋጋ","Price per piece")}</label><input type="number" step="0.01" min="0" id="pPrice" required value="${old?.unitPrice||""}"></div><div class="field full"><p class="muted">${tLabel("የምርት ብዛት ከProduction መረጃ በራሱ ይመጣል፤ እዚህ ምርት ስምና ዋጋ ብቻ ይመዝግቡ።","Available quantity is calculated from Production records; enter product name and price here.")}</p></div><div class="field full"><button type="submit" class="btn primary">${old?tLabel("አብዴት","Update"):tLabel("ሴቭ አድርግ","Save")}</button></div></form>`;
+  const html=`<form onsubmit="saveProductItem(event,'${editId||""}')" class="form-grid"><div class="field"><label>${tLabel("የምርት ስም","Product name")}</label><input id="pName" required value="${old?.name||""}"></div><div class="field"><label>${tLabel("ካታጎሪ","Category")}</label><input id="pCat" value="${old?.category||"ያለቀለት ምርት"}"></div><div class="field full"><label>${tLabel("የአንድ ፍሬ ዋጋ","Price per piece")}</label><input type="number" step="any" min="0" id="pPrice" required value="${old?.unitPrice||""}"></div><div class="field full"><p class="muted">${tLabel("የምርት ብዛት ከProduction መረጃ በራሱ ይመጣል፤ እዚህ ምርት ስምና ዋጋ ብቻ ይመዝግቡ።","Available quantity is calculated from Production records; enter product name and price here.")}</p></div><div class="field full"><button type="submit" class="btn primary">${old?tLabel("አብዴት","Update"):tLabel("ሴቭ አድርግ","Save")}</button></div></form>`;
   openAppModal(old?tLabel("ምርት አስተካክል","Edit product"):tLabel("አዲስ ምርት","New product"),html);
 }
 function saveProductItem(e,editId=""){
@@ -2854,7 +2854,7 @@ function renderCustomersTable(){const b=document.getElementById('customersTableB
 function renderSuppliersTable(){const b=document.getElementById('suppliersTableBody');if(!b)return;b.innerHTML=(appState.suppliers||[]).map(c=>`<tr><td>${opEsc(c.name)}</td><td>${opEsc(c.phone)}</td><td>${opEsc(c.material)}</td><td>${opEsc(c.address)}</td><td>${opActions('suppliers',c.id)}</td></tr>`).join('');}
 function renderEmployeesTable(){const b=document.getElementById('employeesTableBody');if(!b)return;b.innerHTML=(appState.employees||[]).map(c=>`<tr><td>${opEsc(c.name)}</td><td>${opEsc(c.phone)}</td><td>${opEsc(c.role)}</td><td>${opEsc(c.payCycle)}</td><td>${opMoney(c.salary)}</td><td>${opActions('employees',c.id)}</td></tr>`).join('');}
 function renderOrdersTable(){const b=document.getElementById('ordersTableBody');if(!b)return;b.innerHTML=(appState.orders||[]).map(o=>`<tr><td>${opEsc(o.date)}</td><td>${opEsc(o.customerName)}</td><td>${opEsc(o.productName)}</td><td>${Number(o.qty)||0}</td><td>${opMoney(o.unitPrice)}</td><td>${opMoney(o.totalPrice)}</td><td><strong>${opMoney(o.profit)}</strong></td><td>${opEsc(o.status)}</td><td>${opActions('orders',o.id)}</td></tr>`).join('');}
-function openExpenseModal(editId=null){const old=editId?(appState.expenses||[]).find(x=>x.id===editId):null;const html=`<form onsubmit="saveExpenseRecord(event,'${editId||''}')" class="form-grid"><div class="field"><label>${opT('ቀን','Date')}</label><input type="date" id="expDate" value="${old?.date||new Date().toISOString().slice(0,10)}" required></div><div class="field"><label>${opT('የወጪ ካታጎሪ','Expense category')}</label><select id="expCategory"><option>Fabric</option><option>Salary</option><option>Rent</option><option>Transport</option><option>Electricity</option><option>Maintenance</option><option>Other</option></select></div><div class="field"><label>${opT('የወጪ መጠን ETB','Amount ETB')}</label><input type="number" min="0" step="0.01" id="expAmount" required value="${old?.amount??''}"></div><div class="field full"><label>${opT('መግለጫ','Description')}</label><textarea id="expDesc">${opEsc(old?.description||'')}</textarea></div><div class="field full"><button type="submit" class="btn primary">💾 ${old?opT('አስተካክል','Update'):opT('ወጪ መዝግብ','Save expense')}</button></div></form>`;openAppModal(old?opT('ወጪ አስተካክል','Edit expense'):opT('አዲስ ወጪ','New expense'),html);if(old){const s=document.getElementById('expCategory');if(s)s.value=old.category;}}
+function openExpenseModal(editId=null){const old=editId?(appState.expenses||[]).find(x=>x.id===editId):null;const html=`<form onsubmit="saveExpenseRecord(event,'${editId||''}')" class="form-grid"><div class="field"><label>${opT('ቀን','Date')}</label><input type="date" id="expDate" value="${old?.date||new Date().toISOString().slice(0,10)}" required></div><div class="field"><label>${opT('የወጪ ካታጎሪ','Expense category')}</label><select id="expCategory"><option>Fabric</option><option>Salary</option><option>Rent</option><option>Transport</option><option>Electricity</option><option>Maintenance</option><option>Other</option></select></div><div class="field"><label>${opT('የወጪ መጠን ETB','Amount ETB')}</label><input type="number" min="0" step="any" id="expAmount" required value="${old?.amount??''}"></div><div class="field full"><label>${opT('መግለጫ','Description')}</label><textarea id="expDesc">${opEsc(old?.description||'')}</textarea></div><div class="field full"><button type="submit" class="btn primary">💾 ${old?opT('አስተካክል','Update'):opT('ወጪ መዝግብ','Save expense')}</button></div></form>`;openAppModal(old?opT('ወጪ አስተካክል','Edit expense'):opT('አዲስ ወጪ','New expense'),html);if(old){const s=document.getElementById('expCategory');if(s)s.value=old.category;}}
 function saveExpenseRecord(e,editId=''){e.preventDefault();const rec={id:editId||'exp_'+Date.now(),date:document.getElementById('expDate').value,category:document.getElementById('expCategory').value,amount:Number(document.getElementById('expAmount').value)||0,description:document.getElementById('expDesc').value.trim()};if(editId)appState.expenses=appState.expenses.map(x=>x.id===editId?rec:x);else appState.expenses.push(rec);appState.walletLogs=appState.walletLogs||[];appState.walletLogs.push({date:rec.date,type:'Operational Expense',desc:'Expense - '+rec.category,amount:-rec.amount});saveSystemState();closeAppModal();showToast(opT('ወጪ ተመዝግቧል','Expense saved'));}
 function renderExpenseTable(){const b=document.getElementById('expenseTableBody');if(!b)return;b.innerHTML=(appState.expenses||[]).map(x=>`<tr><td>${opEsc(x.date)}</td><td>${opEsc(x.category)}</td><td class="negative">${opMoney(x.amount)}</td><td>${opEsc(x.description)}</td><td><button class="btn sm" onclick="openExpenseModal('${x.id}')">✏️ ${opT('አስተካክል','Edit')}</button> <button class="btn sm danger" onclick="deleteExpense('${x.id}')">🗑️ ${opT('ሰርዝ','Delete')}</button></td></tr>`).join('');}
 function openDailyReport(){const d=new Date().toISOString().slice(0,10);const html=`<div class="field"><label>${opT('የሪፖርት ቀን','Report date')}</label><input type="date" id="dailyReportDate" value="${d}" onchange="renderDailyReportModal()"></div><div id="dailyReportModalContent"></div><div class="btn-row no-print" style="margin-top:12px"><button class="btn primary" onclick="printDailyReport()">🖨️ ${opT('የቀኑን ሪፖርት ፕሪንት','Print daily report')}</button></div>`;openAppModal(opT('የዕለት ሪፖርት','Daily report'),html);renderDailyReportModal();}
@@ -3071,10 +3071,10 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{addStyles()
       <div class="field"><label>${t('የጨርቅ አይነት/ስም','Fabric type/name')}</label><select id="cutStockId" required onchange="cuttingAutoCost()"><option value="">${t('ጨርቅ ይምረጡ','Choose fabric')}</option>${stocks}</select></div>
       <div class="field"><label>${t('የምርት ስም','Product name')}</label><input id="cutProductName" list="cutProductOptions" value="${safe(old?.productName||'')}" placeholder="${t('ለምሳሌ ቲሸርት','e.g. T-shirt')}" required><datalist id="cutProductOptions">${products}</datalist></div>
       <div class="field"><label>${t('የምርት መደብ','Product category')}</label><input id="cutCategory" value="${safe(old?.category||'')}" placeholder="${t('ለምሳሌ የወንዶች ቲሸርት','e.g. Men T-shirt')}" required></div>
-      <div class="field"><label>${t('የሌየር ብዛት','Number of layers')}</label><input id="cutLayers" type="number" min="1" step="1" value="${safe(old?.layers||1)}" required oninput="calculateCuttingSummary()"></div>
-      <div class="field"><label>${t('በአንድ ሌየር የሚወጣ ብዛት','Pieces per layer')}</label><input id="cutQtyPerLayer" type="number" min="1" step="1" value="${safe(old?.qtyPerLayer||'')}" required oninput="calculateCuttingSummary()"></div>
-      <div class="field"><label>${t('ጠቅላላ ኪሎ የተጠቀመ','Total fabric kg')}</label><input id="cutTotalKg" type="number" min="0.001" step="0.001" value="${safe(old?.totalKg||'')}" required oninput="calculateCuttingSummary()"></div>
-      <div class="field"><label>${t('የአንድ ኪሎ ዋጋ (ከእስቶክ)','Cost per kg (from stock)')}</label><input id="cutKgCost" type="number" min="0" step="0.01" value="${safe(old?.unitCostKg??'')}" required oninput="calculateCuttingSummary()"></div>
+      <div class="field"><label>${t('የሌየር ብዛት','Number of layers')}</label><input id="cutLayers" type="number" min="1" step="any" value="${safe(old?.layers||1)}" required oninput="calculateCuttingSummary()"></div>
+      <div class="field"><label>${t('በአንድ ሌየር የሚወጣ ብዛት','Pieces per layer')}</label><input id="cutQtyPerLayer" type="number" min="1" step="any" value="${safe(old?.qtyPerLayer||'')}" required oninput="calculateCuttingSummary()"></div>
+      <div class="field"><label>${t('ጠቅላላ ኪሎ የተጠቀመ','Total fabric kg')}</label><input id="cutTotalKg" type="number" min="0.001" step="any" value="${safe(old?.totalKg||'')}" required oninput="calculateCuttingSummary()"></div>
+      <div class="field"><label>${t('የአንድ ኪሎ ዋጋ (ከእስቶክ)','Cost per kg (from stock)')}</label><input id="cutKgCost" type="number" min="0" step="any" value="${safe(old?.unitCostKg??'')}" required oninput="calculateCuttingSummary()"></div>
       <div class="field full"><div class="cutting-calc"><div><small>${t('አጠቃላይ የምርት ብዛት','Total product quantity')}</small><strong id="cutCalcQty">0 pcs</strong></div><div><small>${t('አጠቃላይ ኮንሰምፕሽን (ፍሬ/ኪሎ)','Overall consumption (pcs/kg)')}</small><strong id="cutCalcConsumption">0.0000 pcs/kg</strong></div><div><small>${t('የጨርቅ ወጪ','Fabric cost')}</small><strong id="cutCalcCost">0.00 ETB</strong></div></div></div>
       <div class="field full"><label>${t('ማስታወሻ (አማራጭ)','Notes (optional)')}</label><textarea id="cutNotes">${safe(old?.notes||'')}</textarea></div>
       <div class="field full"><div class="cutting-help">${t('ሲቀመጥ እስቶክ በኪሎ ይቀንሳል፤ የቆረጣ ብዛት ወደ ፕሮዳክሽን ይገባል። በተመሳሳይ ባች ላይ ተመሳሳይ እርምጃ ሁለት ጊዜ አያድርጉ።','Saving deducts fabric kg from stock and creates a linked production batch. Do not enter the same cutting batch twice.')}</div></div>
@@ -3086,10 +3086,10 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{addStyles()
     calculateCuttingSummary();
   };
   window.cuttingAutoCost=function(){const st=(appState.stock||[]).find(x=>x.id===$('cutStockId')?.value);if(st&&$('cutKgCost'))$('cutKgCost').value=num(st.unitCostKg);calculateCuttingSummary();};
-  window.calculateCuttingSummary=function(){const layers=Math.max(0,Math.floor(num($('cutLayers')?.value))),per=Math.max(0,Math.floor(num($('cutQtyPerLayer')?.value))),qty=layers*per,kg=num($('cutTotalKg')?.value),cost=num($('cutKgCost')?.value)*kg;const set=(id,v)=>{if($(id))$(id).textContent=v;};set('cutCalcQty',qty.toLocaleString()+' pcs');set('cutCalcConsumption',(kg?qty/kg:0).toFixed(4)+' pcs/kg');set('cutCalcCost',cost.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB');};
+  window.calculateCuttingSummary=function(){const layers=Math.max(0,num($('cutLayers')?.value)),per=Math.max(0,num($('cutQtyPerLayer')?.value)),qty=layers*per,kg=num($('cutTotalKg')?.value),cost=num($('cutKgCost')?.value)*kg;const set=(id,v)=>{if($(id))$(id).textContent=v;};set('cutCalcQty',qty.toLocaleString()+' pcs');set('cutCalcConsumption',(kg?qty/kg:0).toFixed(4)+' pcs/kg');set('cutCalcCost',cost.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB');};
   window.saveCuttingRecord=function(e,editId=''){
     e.preventDefault();const old=editId?(appState.cutting||[]).find(x=>x.id===editId):null;
-    const date=$('cutDate').value,stockId=$('cutStockId').value,stock=(appState.stock||[]).find(x=>x.id===stockId),productName=$('cutProductName').value.trim(),category=$('cutCategory').value.trim(),layers=Math.floor(num($('cutLayers').value)),qtyPerLayer=Math.floor(num($('cutQtyPerLayer').value)),totalKg=num($('cutTotalKg').value),unitCostKg=num($('cutKgCost').value),totalQty=layers*qtyPerLayer,notes=$('cutNotes').value.trim();
+    const date=$('cutDate').value,stockId=$('cutStockId').value,stock=(appState.stock||[]).find(x=>x.id===stockId),productName=$('cutProductName').value.trim(),category=$('cutCategory').value.trim(),layers=num($('cutLayers').value),qtyPerLayer=num($('cutQtyPerLayer').value),totalKg=num($('cutTotalKg').value),unitCostKg=num($('cutKgCost').value),totalQty=layers*qtyPerLayer,notes=$('cutNotes').value.trim();
     if(!date||!stock||!productName||!category||layers<1||qtyPerLayer<1||totalKg<=0||unitCostKg<0||totalQty<1){showToast(t('እባክዎ ሁሉንም የቆረጣ መረጃ በትክክል ያስገቡ።','Please enter valid cutting details.'));return;}
     const oldStock=old?(appState.stock||[]).find(x=>x.id===old.stockId):null;
     const available=num(stock.qtyKg)+(old&&oldStock&&oldStock.id===stock.id?num(old.totalKg):0);
@@ -3169,9 +3169,9 @@ const oldOpenProduct=window.openProductModal;
 window.openProductModal=function(){const html=`<form class="form-grid" onsubmit="sgcSaveProduct(event)">
 <div class="field"><label>${T('የምርት ስም','Product name')}</label><input id="sgcPName" required placeholder="${T('ለምሳሌ ቲሸርት','e.g. T-shirt')}"></div>
 <div class="field"><label>${T('የምርት ካታጎሪ','Product category')}</label><input id="sgcPCat" value="ያለቀለት ምርት" required></div>
-<div class="field"><label>${T('የአንድ ልብስ የሽያጭ ዋጋ (ETB)','Selling price per garment (ETB)')}</label><input id="sgcPPrice" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>${T('የአንድ ልብስ የሽያጭ ዋጋ (ETB)','Selling price per garment (ETB)')}</label><input id="sgcPPrice" type="number" min="0" step="any" required></div>
 <div class="field"><label>${T('የጨርቅ ስም (አማራጭ)','Fabric name (optional)')}</label><select id="sgcPFabric"><option value="">${T('ከዚህ በኋላ መምረጥ','Choose later')}</option>${(appState.stock||[]).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div>
-<div class="field"><label>${T('የጨርቅ አንድ ኪሎ ዋጋ (ETB/kg)','Fabric cost per kg (ETB/kg)')}</label><input id="sgcPKgCost" type="number" min="0" step="0.01" placeholder="${T('ከጨርቅ ስቶክ ይወሰዳል','Uses selected fabric stock cost')}" readonly></div>
+<div class="field"><label>${T('የጨርቅ አንድ ኪሎ ዋጋ (ETB/kg)','Fabric cost per kg (ETB/kg)')}</label><input id="sgcPKgCost" type="number" min="0" step="any" placeholder="${T('ከጨርቅ ስቶክ ይወሰዳል','Uses selected fabric stock cost')}" readonly></div>
 <div class="field"><label>${T('የምርት ሁኔታ (ከወር ፓኬጅ ጀምሮ)','Product status (monthly plan and above)')}</label><select id="sgcPStatus" ${appState.subscription?.plan==='weekly'?'disabled':''}><option value="finished">${T('ያለቀለት ምርት','Finished product')}</option><option value="not-sewn">${T('ወደ ስፌት ያልገባ','Not yet entered sewing')}</option></select><small>${appState.subscription?.plan==='weekly'?T('በሳምንታዊ ፓኬጅ ያለቀለት ምርት ብቻ ይመዘገባል።','Weekly package supports finished products only.'):''}</small></div>
 <div class="field full"><p class="muted">${T('የምርት ዋጋ ማለት የአንድ ልብስ የሽያጭ ዋጋ ነው፤ የጨርቅ ኪሎ ዋጋ ደግሞ ከStock መረጃ ይመጣል።','Garment selling price and fabric cost/kg are stored separately. Fabric cost is read from Stock.')}</p></div>
 <div class="field full"><button class="btn primary" type="submit">💾 ${T('ምርት መዝግብ','Save product')}</button></div></form>`;openAppModal(T('የምርት ካታሎግ መመዝገቢያ','Product catalog entry'),html);const sel=$('sgcPFabric'),cost=$('sgcPKgCost');sel?.addEventListener('change',()=>{const st=(appState.stock||[]).find(x=>x.id===sel.value);cost.value=st?n(st.unitCostKg):'';});};
@@ -3180,21 +3180,21 @@ window.sgcSaveProduct=function(e){e.preventDefault();const name=$('sgcPName').va
 window.openProductionModal=function(){const mode=appState.settings.productionMode||'both';if(mode==='auto'){showToast(T('Auto ሞድ ተመርጧል። ፕሮዳክሽን ከቆረጣ መረጃ በራስ-ሰር ይመዘገባል።','Auto mode is active: production records are created from cutting entries.'));return;}const stocks=(appState.stock||[]).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${n(s.qtyKg).toFixed(2)} kg @ ${n(s.unitCostKg).toFixed(2)} ETB/kg</option>`).join(''),products=(appState.products||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${n(p.unitPrice).toFixed(2)} ETB/pc</option>`).join('');const html=`<form class="form-grid" onsubmit="sgcSaveProduction(event)">
 <div class="field"><label>${T('ቀን','Date')}</label><input type="date" id="sgcProdDate" value="${today()}" required></div><div class="field"><label>${T('የባች ስም','Batch name')}</label><input id="sgcProdBatch" required placeholder="Batch-001"></div>
 <div class="field"><label>${T('የምርት ስም','Product name')}</label><select id="sgcProdProduct" required onchange="sgcProductionProductChanged()">${products}</select></div><div class="field"><label>${T('የሚጠቀመው ጨርቅ','Fabric name')}</label><select id="sgcProdStock" required onchange="sgcProductionPrices()">${stocks}</select></div>
-<div class="field"><label>${T('የምርት ብዛት (ፍሬ)','Production quantity (pcs)')}</label><input type="number" id="sgcProdQty" min="1" step="1" required></div><div class="field"><label>${T('የጨርቅ መጠን (ኪሎ)','Fabric used (kg)')}</label><input type="number" id="sgcProdKg" min="0.001" step="0.001" required oninput="sgcProductionPrices()"></div>
+<div class="field"><label>${T('የምርት ብዛት (ፍሬ)','Production quantity (pcs)')}</label><input type="number" id="sgcProdQty" min="1" step="any" required></div><div class="field"><label>${T('የጨርቅ መጠን (ኪሎ)','Fabric used (kg)')}</label><input type="number" id="sgcProdKg" min="0.001" step="any" required oninput="sgcProductionPrices()"></div>
 <div class="field"><label>${T('የጨርቅ አንድ ኪሎ ዋጋ','Fabric cost/kg')}</label><input id="sgcProdKgCost" readonly></div><div class="field"><label>${T('የአንድ ልብስ ዋጋ','Selling price per garment')}</label><input id="sgcProdUnitPrice" readonly></div>
-<div class="field"><label>${T('የተጨማሪ ወጪ','Labor/other cost ETB')}</label><input type="number" id="sgcProdExtra" value="0" min="0" step="0.01"></div><div class="field full sgc-pro-panel"><strong>${T('ራስ-ሰር ስሌት','Live calculation')}</strong><div id="sgcProdCalc" style="margin-top:8px">—</div></div><div class="field full"><button type="submit" class="btn primary">💾 ${T('ፕሮዳክሽን መዝግብ','Save production')}</button></div></form>`;openAppModal(T('የፕሮዳክሽን መመዝገቢያ','Production entry'),html);sgcProductionPrices();$('sgcProdKg')?.addEventListener('input',sgcProductionPrices);$('sgcProdQty')?.addEventListener('input',sgcProductionPrices);$('sgcProdExtra')?.addEventListener('input',sgcProductionPrices);};
+<div class="field"><label>${T('የተጨማሪ ወጪ','Labor/other cost ETB')}</label><input type="number" id="sgcProdExtra" value="0" min="0" step="any"></div><div class="field full sgc-pro-panel"><strong>${T('ራስ-ሰር ስሌት','Live calculation')}</strong><div id="sgcProdCalc" style="margin-top:8px">—</div></div><div class="field full"><button type="submit" class="btn primary">💾 ${T('ፕሮዳክሽን መዝግብ','Save production')}</button></div></form>`;openAppModal(T('የፕሮዳክሽን መመዝገቢያ','Production entry'),html);sgcProductionPrices();$('sgcProdKg')?.addEventListener('input',sgcProductionPrices);$('sgcProdQty')?.addEventListener('input',sgcProductionPrices);$('sgcProdExtra')?.addEventListener('input',sgcProductionPrices);};
 window.sgcProductionProductChanged=function(){const p=(appState.products||[]).find(x=>x.id===$('sgcProdProduct')?.value);if(p?.fabricStockId&&$('sgcProdStock'))$('sgcProdStock').value=p.fabricStockId;sgcProductionPrices();};
 window.sgcProductionPrices=function(){const st=(appState.stock||[]).find(x=>x.id===$('sgcProdStock')?.value),p=(appState.products||[]).find(x=>x.id===$('sgcProdProduct')?.value);if($('sgcProdKgCost'))$('sgcProdKgCost').value=st?n(st.unitCostKg).toFixed(2):'0.00';if($('sgcProdUnitPrice'))$('sgcProdUnitPrice').value=p?n(p.unitPrice).toFixed(2):'0.00';const kg=n($('sgcProdKg')?.value),qty=n($('sgcProdQty')?.value),extra=n($('sgcProdExtra')?.value),cost=kg*n(st?.unitCostKg)+extra,rev=qty*n(p?.unitPrice);if($('sgcProdCalc'))$('sgcProdCalc').innerHTML=`${T('የጨርቅ ወጪ','Fabric cost')}: <b>${cost.toFixed(2)} ETB</b> · ${T('የገቢ ግምት','Estimated revenue')}: <b>${rev.toFixed(2)} ETB</b> · ${T('የትርፍ ግምት','Estimated profit')}: <b>${(rev-cost).toFixed(2)} ETB</b>`;};
 window.sgcSaveProduction=function(e){e.preventDefault();const st=(appState.stock||[]).find(x=>x.id===$('sgcProdStock').value),p=(appState.products||[]).find(x=>x.id===$('sgcProdProduct').value),kg=n($('sgcProdKg').value),qty=Math.floor(n($('sgcProdQty').value)),extra=n($('sgcProdExtra').value);if(!st||!p||qty<1||kg<=0||n(st.qtyKg)<kg){showToast(T('የስቶክ መጠንን እና የፎርሙን መረጃ ያረጋግጡ።','Check stock availability and all required fields.'));return;}st.qtyKg=n(st.qtyKg)-kg;const totalCost=kg*n(st.unitCostKg)+extra,expRevenue=qty*n(p.unitPrice),rec={id:'prod_'+Date.now(),date:$('sgcProdDate').value,batchName:$('sgcProdBatch').value.trim(),productName:p.name,productId:p.id,quantity:qty,usedStockKg:kg,stockId:st.id,fabricName:st.name,unitCostKg:n(st.unitCostKg),unitPrice:n(p.unitPrice),totalCost,expRevenue,expProfit:expRevenue-totalCost,productionMode:'manual'};appState.production.push(rec);saveSystemState();closeAppModal();if(typeof renderProductionTable==='function')renderProductionTable();showToast(T('ፕሮዳክሽን በትክክለኛ የጨርቅ እና የምርት ዋጋ ተመዝግቧል።','Production saved using the selected fabric cost and product selling price.'));};
 // Production mode setting is explicit and persists with business data.
-function ensureModePanel(){const page=$('page-production');if(!page||$('sgcModePanel'))return;const p=document.createElement('div');p.id='sgcModePanel';p.className='sgc-pro-panel';p.innerHTML=`<div class="section-head"><div><h3>⚙️ ${T('የፕሮዳክሽን ምዝገባ ሞድ','Production registration mode')}</h3><p>${T('Auto: ከቆረጣ መረጃ በራስ-ሰር፤ Manual: በእጅ፤ Both: ሁለቱም።','Auto: cutting records sync automatically. Manual: enter production yourself. Both: allow both methods.')}</p></div></div><div class="form-grid"><div class="field"><label>${T('የምዝገባ ሁኔታ','Registration mode')}</label><select id="sgcProdMode"><option value="auto">Auto</option><option value="manual">Manual</option><option value="both">Both / ሁለቱም</option></select></div><div class="field"><label>${T('የቀን ታርጌት (ፍሬ)','Daily production target (pcs)')}</label><input type="number" min="0" step="1" id="sgcDailyTarget" value="${n(appState.settings.dailyTarget)||1000}"></div><div class="field"><button class="btn primary" type="button" onclick="sgcSaveProductionSettings()">💾 ${T('ሴቭ ሴቲንግ','Save settings')}</button></div></div><div id="sgcDailyTargetStatus"></div>`;const head=page.querySelector('.section-head');head?.insertAdjacentElement('afterend',p);$('sgcProdMode').value=appState.settings.productionMode||'both';renderTargetStatus();}
+function ensureModePanel(){const page=$('page-production');if(!page||$('sgcModePanel'))return;const p=document.createElement('div');p.id='sgcModePanel';p.className='sgc-pro-panel';p.innerHTML=`<div class="section-head"><div><h3>⚙️ ${T('የፕሮዳክሽን ምዝገባ ሞድ','Production registration mode')}</h3><p>${T('Auto: ከቆረጣ መረጃ በራስ-ሰር፤ Manual: በእጅ፤ Both: ሁለቱም።','Auto: cutting records sync automatically. Manual: enter production yourself. Both: allow both methods.')}</p></div></div><div class="form-grid"><div class="field"><label>${T('የምዝገባ ሁኔታ','Registration mode')}</label><select id="sgcProdMode"><option value="auto">Auto</option><option value="manual">Manual</option><option value="both">Both / ሁለቱም</option></select></div><div class="field"><label>${T('የቀን ታርጌት (ፍሬ)','Daily production target (pcs)')}</label><input type="number" min="0" step="any" id="sgcDailyTarget" value="${n(appState.settings.dailyTarget)||1000}"></div><div class="field"><button class="btn primary" type="button" onclick="sgcSaveProductionSettings()">💾 ${T('ሴቭ ሴቲንግ','Save settings')}</button></div></div><div id="sgcDailyTargetStatus"></div>`;const head=page.querySelector('.section-head');head?.insertAdjacentElement('afterend',p);$('sgcProdMode').value=appState.settings.productionMode||'both';renderTargetStatus();}
 window.sgcSaveProductionSettings=function(){appState.settings.productionMode=$('sgcProdMode').value;appState.settings.dailyTarget=Math.max(0,n($('sgcDailyTarget').value));saveSystemState();renderTargetStatus();showToast(T('የፕሮዳክሽን ሴቲንግ ተቀምጧል።','Production settings saved.'));};
 function renderTargetStatus(){const el=$('sgcDailyTargetStatus');if(!el)return;const date=today(),actual=(appState.production||[]).filter(p=>String(p.date||'').slice(0,10)===date).reduce((s,p)=>s+n(p.quantity),0),target=n(appState.settings.dailyTarget)||1000,pct=target?actual/target*100:0,hit=pct>=100;el.innerHTML=`<div class="sgc-pro-panel ${hit?'':'sgc-red'}"><strong>${hit?'🟢':'🔴'} ${T('የዛሬ ታርጌት አፈፃፀም','Today’s target performance')}: ${Math.min(100,pct).toFixed(1)}%</strong><div class="sgc-targetbar"><span style="width:${Math.min(100,pct)}%;${hit?'':'background:#d72d3b'}"></span></div><p>${T('ታርጌት','Target')}: ${target.toLocaleString()} pcs · ${T('የተመዘገበ ምርት','Recorded production')}: ${actual.toLocaleString()} pcs</p>${hit?'':`<b class="sgc-blink">${T('የቀን ታርጌት አልተሳካም። የምርት እቅድን ይከልሱ።','Daily target not yet achieved. Review the production plan.')}</b>`}</div>`;}
 // Cutting behavior respects the chosen mode; in manual mode only cutting/stock are recorded.
 const oldCutSave=window.saveCuttingRecord;window.saveCuttingRecord=function(e,id=''){const mode=appState.settings.productionMode||'both';oldCutSave.call(this,e,id);const cuts=appState.cutting||[];const c=id?cuts.find(x=>x.id===id):cuts.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0];if(mode==='manual'){if(c)appState.production=(appState.production||[]).filter(p=>p.sourceCuttingId!==c.id);saveSystemState();if(typeof renderProductionTable==='function')renderProductionTable();}else{if(c){const linked=(appState.production||[]).find(p=>p.sourceCuttingId===c.id);if(linked){const product=(appState.products||[]).find(p=>String(p.name).trim().toLowerCase()===String(c.productName).trim().toLowerCase());linked.unitPrice=n(product?.unitPrice);linked.expRevenue=n(linked.quantity)*n(product?.unitPrice);linked.expProfit=n(linked.expRevenue)-n(linked.totalCost);saveSystemState();}}}renderTargetStatus();};
 // Sewing line-in / completed output register, with catalog prices and category totals.
-function ensureSewingPage(){if(!$('page-sewing')){const sec=document.createElement('section');sec.className='page';sec.id='page-sewing';sec.innerHTML=`<div class="section-head"><div><h2>🪡 ${T('የስፌት መስመር ክትትል','Sewing Line Control')}</h2><p>${T('ወደ ስፌት የገባ፣ ተጠናቆ የወጣ፣ ቀሪ ብዛትና የምርት ዋጋ በየቀኑ ይከታተሉ።','Track line input, completed garments, remaining work, and catalog-based product value daily.')}</p></div><div class="btn-row no-print"><button class="btn primary" onclick="sgcOpenSewingModal()">＋ ${T('አዲስ የስፌት መዝገብ','New sewing entry')}</button><button class="btn" onclick="printServiceReport('page-sewing')">🖨️ Print</button><button class="btn" onclick="sgcExportSewing()">📊 Excel / CSV</button></div></div><div class="sgc-pro-panel"><div class="form-grid"><div class="field"><label>${T('የሪፖርት ቀን','Report date')}</label><input type="date" id="sgcSewDate" value="${today()}" onchange="sgcRenderSewing()"></div><div class="field"><label>${T('የቀን ታርጌት (ፍሬ)','Daily target (pcs)')}</label><input type="number" id="sgcSewTarget" min="0" value="${n(appState.settings.sewingTarget)||500}" onchange="sgcSaveSewTarget()"></div></div><div id="sgcSewKPIs" class="sgc-pro-grid"></div><div id="sgcSewTargetStatus"></div></div><div class="sgc-pro-panel"><h3>${T('የስፌት ዕለታዊ መዝገብ','Daily sewing register')}</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Category</th><th>Line in</th><th>Completed</th><th>Remaining</th><th>Unit price</th><th>Completed value</th><th>Actions</th></tr></thead><tbody id="sgcSewBody"></tbody></table></div></div>`;const content=document.querySelector('#businessApp .content');content?.appendChild(sec);}const nav=document.querySelector('.sidebar .nav-btn[onclick*="production"]');if(nav&&!document.querySelector('.sidebar .nav-btn[onclick*="sewing"]')){const b=document.createElement('button');b.className='nav-btn';b.setAttribute('onclick',"switchPage('sewing')");b.innerHTML='<span class="nav-icon">🪡</span> <span>'+T('የስፌት መስመር','Sewing Line')+'</span>';nav.insertAdjacentElement('afterend',b);}}
-window.sgcOpenSewingModal=function(id=''){const old=(appState.sewing||[]).find(x=>x.id===id),products=(appState.products||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${n(p.unitPrice).toFixed(2)} ETB/pc</option>`).join('');const html=`<form class="form-grid" onsubmit="sgcSaveSewing(event,'${esc(id)}')"><div class="field"><label>Date</label><input type="date" id="sgcSDate" value="${esc(old?.date||today())}" required></div><div class="field"><label>Product / የምርት ስም</label><select id="sgcSProduct" required>${products}</select></div><div class="field"><label>Category</label><input id="sgcSCategory" value="${esc(old?.category||'') }" required placeholder="e.g. Men T-shirt"></div><div class="field"><label>Quantity entered into line</label><input type="number" min="0" id="sgcSIn" value="${n(old?.lineIn)}" required></div><div class="field"><label>Completed quantity</label><input type="number" min="0" id="sgcSComplete" value="${n(old?.completed)}" required></div><div class="field full"><p>${T('የአንድ ምርት ዋጋ ከProducts ካታሎግ በራስ-ሰር ይወሰዳል።','Unit price is pulled from the Products catalog.')}</p></div><div class="field full"><button class="btn primary" type="submit">💾 Save sewing entry</button></div></form>`;openAppModal(old?'Edit sewing entry':'New sewing entry',html);if(old)$('sgcSProduct').value=old.productId;};
+function ensureSewingPage(){if(!$('page-sewing')){const sec=document.createElement('section');sec.className='page';sec.id='page-sewing';sec.innerHTML=`<div class="section-head"><div><h2>🪡 ${T('የስፌት መስመር ክትትል','Sewing Line Control')}</h2><p>${T('ወደ ስፌት የገባ፣ ተጠናቆ የወጣ፣ ቀሪ ብዛትና የምርት ዋጋ በየቀኑ ይከታተሉ።','Track line input, completed garments, remaining work, and catalog-based product value daily.')}</p></div><div class="btn-row no-print"><button class="btn primary" onclick="sgcOpenSewingModal()">＋ ${T('አዲስ የስፌት መዝገብ','New sewing entry')}</button><button class="btn" onclick="printServiceReport('page-sewing')">🖨️ Print</button><button class="btn" onclick="sgcExportSewing()">📊 Excel / CSV</button></div></div><div class="sgc-pro-panel"><div class="form-grid"><div class="field"><label>${T('የሪፖርት ቀን','Report date')}</label><input type="date" id="sgcSewDate" value="${today()}" onchange="sgcRenderSewing()"></div><div class="field"><label>${T('የቀን ታርጌት (ፍሬ)','Daily target (pcs)')}</label><input type="number" id="sgcSewTarget" min="0" value="${n(appState.settings.sewingTarget)||500}" onchange="sgcSaveSewTarget()" step="any"></div></div><div id="sgcSewKPIs" class="sgc-pro-grid"></div><div id="sgcSewTargetStatus"></div></div><div class="sgc-pro-panel"><h3>${T('የስፌት ዕለታዊ መዝገብ','Daily sewing register')}</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Category</th><th>Line in</th><th>Completed</th><th>Remaining</th><th>Unit price</th><th>Completed value</th><th>Actions</th></tr></thead><tbody id="sgcSewBody"></tbody></table></div></div>`;const content=document.querySelector('#businessApp .content');content?.appendChild(sec);}const nav=document.querySelector('.sidebar .nav-btn[onclick*="production"]');if(nav&&!document.querySelector('.sidebar .nav-btn[onclick*="sewing"]')){const b=document.createElement('button');b.className='nav-btn';b.setAttribute('onclick',"switchPage('sewing')");b.innerHTML='<span class="nav-icon">🪡</span> <span>'+T('የስፌት መስመር','Sewing Line')+'</span>';nav.insertAdjacentElement('afterend',b);}}
+window.sgcOpenSewingModal=function(id=''){const old=(appState.sewing||[]).find(x=>x.id===id),products=(appState.products||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${n(p.unitPrice).toFixed(2)} ETB/pc</option>`).join('');const html=`<form class="form-grid" onsubmit="sgcSaveSewing(event,'${esc(id)}')"><div class="field"><label>Date</label><input type="date" id="sgcSDate" value="${esc(old?.date||today())}" required></div><div class="field"><label>Product / የምርት ስም</label><select id="sgcSProduct" required>${products}</select></div><div class="field"><label>Category</label><input id="sgcSCategory" value="${esc(old?.category||'') }" required placeholder="e.g. Men T-shirt"></div><div class="field"><label>Quantity entered into line</label><input type="number" min="0" id="sgcSIn" value="${n(old?.lineIn)}" required step="any"></div><div class="field"><label>Completed quantity</label><input type="number" min="0" id="sgcSComplete" value="${n(old?.completed)}" required step="any"></div><div class="field full"><p>${T('የአንድ ምርት ዋጋ ከProducts ካታሎግ በራስ-ሰር ይወሰዳል።','Unit price is pulled from the Products catalog.')}</p></div><div class="field full"><button class="btn primary" type="submit">💾 Save sewing entry</button></div></form>`;openAppModal(old?'Edit sewing entry':'New sewing entry',html);if(old)$('sgcSProduct').value=old.productId;};
 window.sgcSaveSewing=function(e,id){e.preventDefault();const p=(appState.products||[]).find(x=>x.id===$('sgcSProduct').value),date=$('sgcSDate').value,lineIn=Math.floor(n($('sgcSIn').value)),completed=Math.floor(n($('sgcSComplete').value));if(!p||!date||lineIn<0||completed<0||completed>lineIn){showToast(T('የስፌት ብዛትን ያረጋግጡ፤ የተጠናቀቀው ከገባው በላይ መሆን አይችልም።','Check quantities: completed cannot exceed line-in quantity.'));return;}const rec={id:id||'sew_'+Date.now(),date,productId:p.id,productName:p.name,category:$('sgcSCategory').value.trim(),lineIn,completed,remaining:lineIn-completed,unitPrice:n(p.unitPrice),completedValue:completed*n(p.unitPrice)};if(id)appState.sewing=appState.sewing.map(x=>x.id===id?rec:x);else appState.sewing.push(rec);saveSystemState();closeAppModal();sgcRenderSewing();showToast('Sewing record saved.');};
 window.sgcDeleteSewing=function(id){appState.sewing=appState.sewing.filter(x=>x.id!==id);saveSystemState();sgcRenderSewing();};
 window.sgcSaveSewTarget=function(){appState.settings.sewingTarget=Math.max(0,n($('sgcSewTarget')?.value));saveSystemState();sgcRenderSewing();};
@@ -3257,8 +3257,8 @@ window.sgcOpenSewingModal=function(id=''){
  <div class="field"><label>${tr('ሰዓት','Time')}</label><input type="time" id="sgcSTime" value="${safeText(old?.time||new Date().toTimeString().slice(0,5))}" required></div>
  <div class="field"><label>${tr('የምርት ስም / ከቆረጣ ስቶክ','Product / cut-piece stock')}</label><select id="sgcSProduct" required>${productOptions(old?.productId||'')}</select></div>
  <div class="field"><label>${tr('ካታጎሪ','Category')}</label><input id="sgcSCategory" value="${safeText(old?.category||'')}" required placeholder="${tr('ለምሳሌ የወንዶች ቲሸርት','e.g. Men T-shirt')}"></div>
- <div class="field"><label>${tr('ወደ ስፌት የገባ ብዛት','Quantity entered into line')}</label><input type="number" min="1" step="1" id="sgcSIn" value="${N(old?.lineIn)}" required></div>
- <div class="field"><label>${tr('ተጠናቆ የታሸገ ብዛት','Finished and packed quantity')}</label><input type="number" min="0" step="1" id="sgcSComplete" value="${N(old?.completed)}" required></div>
+ <div class="field"><label>${tr('ወደ ስፌት የገባ ብዛት','Quantity entered into line')}</label><input type="number" min="1" step="any" id="sgcSIn" value="${N(old?.lineIn)}" required></div>
+ <div class="field"><label>${tr('ተጠናቆ የታሸገ ብዛት','Finished and packed quantity')}</label><input type="number" min="0" step="any" id="sgcSComplete" value="${N(old?.completed)}" required></div>
  <div class="field full sgc-callout"><span id="sgcSStockInfo">${tr('የቆረጣ ስቶክ ከምርቱ መረጃ ይመጣል።','Available cut stock is read from product inventory.')}</span><br>${tr('የተጠናቀቀ ብዛት ወደ ያለቀለት ስቶክ ይጨመራል። የአንድ ምርት ዋጋ ከProducts ካታሎግ ይወሰዳል።','Completed pieces are added to finished stock. Unit selling price is read from the Products catalog.')}</div>
  <div class="field full"><button class="btn primary" type="submit">💾 ${tr('መዝግብ','Save sewing entry')}</button></div></form>`;
  openAppModal(old?tr('የስፌት መዝገብ አስተካክል','Edit sewing entry'):tr('አዲስ የስፌት መዝገብ','New sewing entry'),html);
@@ -3267,7 +3267,7 @@ window.sgcOpenSewingModal=function(id=''){
  $('sgcSProduct')?.addEventListener('change',show);show();
 };
 window.sgcSaveSewing=function(e,id){
- e.preventDefault();const p=(appState.products||[]).find(x=>x.id===$('sgcSProduct')?.value),date=$('sgcSDate').value,time=$('sgcSTime')?.value||'08:00',lineIn=Math.floor(N($('sgcSIn').value)),completed=Math.floor(N($('sgcSComplete').value)),old=(appState.sewing||[]).find(x=>x.id===id);
+ e.preventDefault();const p=(appState.products||[]).find(x=>x.id===$('sgcSProduct')?.value),date=$('sgcSDate').value,time=$('sgcSTime')?.value||'08:00',lineIn=N($('sgcSIn').value),completed=N($('sgcSComplete').value),old=(appState.sewing||[]).find(x=>x.id===id);
  if(!p||!date||lineIn<1||completed<0||completed>lineIn){showToast(tr('የስፌት መረጃውን ያረጋግጡ። የተጠናቀቀው ከገባው በላይ መሆን አይችልም።','Check sewing details. Completed quantity cannot exceed line-in quantity.'));return;}
  const available=N(p.cutStockQty)+(old&&old.productId===p.id?N(old.lineIn):0);if(lineIn>available){showToast(tr(`በቆረጣ ስቶክ ውስጥ ${available} ፍሬ ብቻ አለ።`,`Only ${available} cut pieces are available in stock.`));return;}
  if(old){const op=(appState.products||[]).find(x=>x.id===old.productId);if(op){op.cutStockQty=Math.max(0,N(op.cutStockQty)+N(old.lineIn));op.finishedStockQty=Math.max(0,N(op.finishedStockQty)-N(old.completed));}}
@@ -3347,8 +3347,8 @@ window.sgcOpenSewingModal=function(id=''){
  <div class="field"><label>${tr('የምርት ስም / የቆረጣ ስቶክ','Product / cut stock')}</label><select id="sgcSProduct" required>${productOptions(old?.productId||'')}</select></div>
  <div class="field"><label>${tr('ካታጎሪ','Category')}</label><input id="sgcSCategory" value="${esc(old?.category||'')}" required placeholder="${tr('ለምሳሌ ቲሸርት','e.g. T-shirt')}"></div>
  <div class="field full"><label>${tr('የመዝገብ አይነት','Entry type')}</label><select id="sgcSMode" onchange="sgcSewModeChanged()"><option value="new" ${!old?.completionOnly?'selected':''}>${tr('አዲስ ወደ መስመር ማስገባት','New line entry')}</option><option value="prior" ${old?.completionOnly?'selected':''}>${tr('ቀድሞ የገባ ስራ ማጠናቀቅ','Complete previously entered work')}</option></select></div>
- <div class="field" id="sgcSInWrap"><label>${tr('ወደ መስመር የገባ ብዛት','Quantity entering line')}</label><input type="number" min="1" step="1" id="sgcSIn" value="${old&&!old.completionOnly?N(old.lineIn):''}" placeholder="0"></div>
- <div class="field"><label>${tr('በዚህ መዝገብ የተጠናቀቀ ብዛት','Quantity finished in this entry')}</label><input type="number" min="0" step="1" id="sgcSComplete" value="${N(old?.completed)}" required></div>
+ <div class="field" id="sgcSInWrap"><label>${tr('ወደ መስመር የገባ ብዛት','Quantity entering line')}</label><input type="number" min="1" step="any" id="sgcSIn" value="${old&&!old.completionOnly?N(old.lineIn):''}" placeholder="0"></div>
+ <div class="field"><label>${tr('በዚህ መዝገብ የተጠናቀቀ ብዛት','Quantity finished in this entry')}</label><input type="number" min="0" step="any" id="sgcSComplete" value="${N(old?.completed)}" required></div>
  <div class="field full sgc-callout" id="sgcSStockInfo"></div><div class="field full"><button class="btn primary" type="submit">💾 ${tr('መዝግብ','Save entry')}</button></div></form>`;
  openAppModal(old?tr('የስፌት መዝገብ አስተካክል','Edit sewing entry'):tr('የስፌት መዝገብ አዲስ ግቤት','New sewing entry'),html);
  if($('sgcSProduct'))$('sgcSProduct').value=old?.productId||products()[0]?.id||'';
@@ -3357,7 +3357,7 @@ window.sgcOpenSewingModal=function(id=''){
 };
 window.sgcSewModeChanged=function(){const prior=$('sgcSMode')?.value==='prior',wrap=$('sgcSInWrap'),input=$('sgcSIn');if(wrap)wrap.style.display=prior?'none':'';if(input){input.required=!prior;if(prior)input.value='0';else if(N(input.value)<1)input.value='';}const info=$('sgcSStockInfo');if(info&&prior)info.dataset.mode='prior';};
 window.sgcSaveSewing=function(e,id){
- e.preventDefault();const p=products().find(x=>x.id===$('sgcSProduct')?.value),date=$('sgcSDate')?.value,time=$('sgcSTime')?.value||'08:00',mode=$('sgcSMode')?.value||'new',prior=mode==='prior',lineIn=prior?0:Math.floor(N($('sgcSIn')?.value)),completed=Math.floor(N($('sgcSComplete')?.value)),old=sewing().find(x=>x.id===id);
+ e.preventDefault();const p=products().find(x=>x.id===$('sgcSProduct')?.value),date=$('sgcSDate')?.value,time=$('sgcSTime')?.value||'08:00',mode=$('sgcSMode')?.value||'new',prior=mode==='prior',lineIn=prior?0:N($('sgcSIn')?.value),completed=N($('sgcSComplete')?.value),old=sewing().find(x=>x.id===id);
  if(!p||!date||completed<0||(!prior&&lineIn<1)){showToast(tr('የስፌት መረጃውን ያረጋግጡ።','Check sewing entry details.'));return;}
  const currentOutstanding=outstanding(p.id,old?.id)+(old?.completionOnly&&old.productId===p.id?N(old.completed):0);
  if(prior&&completed<1){showToast(tr('የተጠናቀቀ ብዛት ያስገቡ።','Enter the finished quantity.'));return;}
@@ -3757,8 +3757,8 @@ window.sgcOpenSewingModal=function(id=''){
  <div class="field full"><label>${am('የመስመር ግቤት አይነት ይምረጡ','Choose line-entry type')}</label><div class="sgc-sewing-mode-buttons"><button type="button" class="btn ${mode==='new'?'primary':''}" id="sgcNewLineBtn" onclick="sgcChooseLineMode('new')">➕ ${am('አዲስ የገባ','Newly entered')}</button><button type="button" class="btn ${mode==='prior'?'primary':''}" id="sgcPriorLineBtn" onclick="sgcChooseLineMode('prior')">↩️ ${am('ነባር የገባ','Previously entered')}</button></div></div>
  <input type="hidden" id="sgcSMode" value="${mode}">
  <div class="field full"><label>${am('የምርት ስም','Product name')}</label><select id="sgcSProduct" required>${optionsFor(mode,old?.productId||'')}</select></div>
- <div class="field" id="sgcSInWrap"><label>${am('ወደ መስመር የገባ ብዛት','Quantity entering line')}</label><input type="number" min="1" step="1" id="sgcSIn" value="${old&&!old.completionOnly?num(old.lineIn):''}" placeholder="0"></div>
- <div class="field"><label>${am('በዚህ ግቤት የሚያልቅ ብዛት','Quantity completed in this entry')}</label><input type="number" min="0" step="1" id="sgcSComplete" value="${num(old?.completed)}" required></div>
+ <div class="field" id="sgcSInWrap"><label>${am('ወደ መስመር የገባ ብዛት','Quantity entering line')}</label><input type="number" min="1" step="any" id="sgcSIn" value="${old&&!old.completionOnly?num(old.lineIn):''}" placeholder="0"></div>
+ <div class="field"><label>${am('በዚህ ግቤት የሚያልቅ ብዛት','Quantity completed in this entry')}</label><input type="number" min="0" step="any" id="sgcSComplete" value="${num(old?.completed)}" required></div>
  <div class="field full" id="sgcSStockInfo" style="padding:12px;border-radius:12px;background:var(--panel,#f8fafc);border:1px solid var(--line,#dbe1e8);line-height:1.8"></div>
  <div class="field full"><button class="btn primary" type="submit">💾 ${am('መዝግብ','Save entry')}</button></div></form>`;
  if(typeof openAppModal==='function')openAppModal(old?am('የስፌት መዝገብ አስተካክል','Edit sewing entry'):am('የስፌት መስመር ግቤት','Sewing line entry'),html);
@@ -3767,7 +3767,7 @@ window.sgcOpenSewingModal=function(id=''){
 };
 window.sgcChooseLineMode=function(mode){const el=$('sgcSMode');if(el)el.value=mode==='prior'?'prior':'new';$('sgcNewLineBtn')?.classList.toggle('primary',mode!=='prior');$('sgcPriorLineBtn')?.classList.toggle('primary',mode==='prior');updateSewingModeUI();};
 window.sgcSaveSewing=function(e,id){
- e.preventDefault();const p=productList().find(x=>x.id===$('sgcSProduct')?.value),date=$('sgcSDate')?.value,time=$('sgcSTime')?.value||'08:00',prior=isPriorMode(),lineIn=prior?0:Math.floor(num($('sgcSIn')?.value)),completed=Math.floor(num($('sgcSComplete')?.value)),old=sewingList().find(x=>x.id===id);
+ e.preventDefault();const p=productList().find(x=>x.id===$('sgcSProduct')?.value),date=$('sgcSDate')?.value,time=$('sgcSTime')?.value||'08:00',prior=isPriorMode(),lineIn=prior?0:num($('sgcSIn')?.value),completed=num($('sgcSComplete')?.value),old=sewingList().find(x=>x.id===id);
  if(!p||!date||completed<0||(!prior&&lineIn<1)){if(typeof showToast==='function')showToast(am('የስፌት መረጃውን ያረጋግጡ።','Check sewing entry details.'));return;}
  const previous=sewingList().filter(r=>r.productId===p.id&&r.id!==id).reduce((a,r)=>a+num(r.lineIn)-num(r.completed),0)+(old?.completionOnly&&old.productId===p.id?num(old.completed):0);
  if(prior&&completed<1){showToast(am('የሚያልቅ ብዛት ያስገቡ።','Enter a completion quantity.'));return;}
@@ -4581,7 +4581,7 @@ window.sgcOpenPackingModal=function(){
   const html=`<form class="form-grid" onsubmit="sgcSavePacking(event)">
     <div class="field full"><label>የልብስ / ፕሮዳክት ስም</label><select id="sgcPackProduct" required onchange="sgcUpdatePackingHint()">${opts}</select></div>
     <div class="field"><label>የማሸግ ቀን</label><input type="date" id="sgcPackDate" value="${today()}" required></div>
-    <div class="field"><label>የታሸገ ብዛት</label><input type="number" id="sgcPackQty" min="1" step="1" required oninput="sgcUpdatePackingHint()"></div>
+    <div class="field"><label>የታሸገ ብዛት</label><input type="number" id="sgcPackQty" min="1" step="any" required oninput="sgcUpdatePackingHint()"></div>
     <div class="field full"><div id="sgcPackHint" class="notice"></div></div>
     <div class="field full"><button class="btn primary" type="submit">📦 የታሸገ ፕሮዳክት መዝግብ</button></div>
   </form>`;
@@ -4601,7 +4601,7 @@ window.sgcSavePacking=function(e){
   if(!nonWeekly())return;
   ensurePackingLedger();
   const p=(appState.products||[]).find(x=>x.id===$('sgcPackProduct')?.value);
-  const q=Math.floor(num($('sgcPackQty')?.value));
+  const q=num($('sgcPackQty')?.value);
   const date=$('sgcPackDate')?.value||today();
   const rem=p?sewingRemaining(p.id):0;
   if(!p||q<1||q>rem){showToast(tr(`ቀሪው ${rem} ፍሬ ብቻ ነው።`,`Only ${rem} pieces remain in sewing.`));return;}
