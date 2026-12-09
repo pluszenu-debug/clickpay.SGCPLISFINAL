@@ -2810,7 +2810,7 @@ function deleteProduct(id){const p=appState.products.find(x=>x.id===id);if(!p)re
 <style>
 /* Platinum operations upgrade */
 .action-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.btn.sm{white-space:nowrap}.daily-report-btn{border-color:var(--brand2)!important}.ops-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}.ops-mini-bars{display:flex;align-items:flex-end;gap:9px;height:190px;padding:18px 8px 4px;border-bottom:1px solid var(--line)}.ops-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}.ops-bars{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:140px;width:100%}.ops-bar{width:35%;min-width:7px;border-radius:5px 5px 0 0;min-height:2px}.ops-day small{font-size:10px;color:var(--muted)}.ops-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.ops-alert{border-left:4px solid var(--orange)}.daily-report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.daily-report-summary .stat{padding:12px}.daily-report-summary .stat-value{font-size:18px}@media(max-width:700px){.ops-chart-grid{grid-template-columns:1fr}.daily-report-summary{grid-template-columns:1fr 1fr}.action-tools .btn{font-size:11px;padding:6px}}
-@media print{body{background:white!important;color:#111!important}.sidebar,.topbar,.mobile-overlay,.launch-board,.no-print,button,.btn,.daily-report-btn{display:none!important}.app,.main,.content,.page{display:block!important;position:static!important;width:100%!important;max-width:none!important;overflow:visible!important;background:white!important;color:#111!important;box-shadow:none!important}.page{display:none!important}.page.active{display:block!important}.panel,.stat,.table-wrap{break-inside:avoid;border:1px solid #bbb!important;background:white!important;color:#111!important}table{width:100%;border-collapse:collapse}th,td{color:#111!important;border:1px solid #bbb!important;padding:5px!important;font-size:10px!important}h1,h2,h3,p,span,strong{color:#111!important}}
+@media print{.sidebar,.topbar,.mobile-overlay,.launch-board,.no-print,button,.btn,.daily-report-btn{display:none!important}.app,.main,.content,.page{display:block!important;position:static!important;width:100%!important;max-width:none!important;overflow:visible!important;box-shadow:none!important}.page{display:none!important}.page.active{display:block!important}.panel,.stat,.table-wrap{break-inside:avoid}table{width:100%;border-collapse:collapse}th,td{border:1px solid rgba(128,128,128,.45)!important;padding:5px!important;font-size:10px!important}}
 
 /* Platinum Plus analytics & safe data reset */
 .platinum-analytics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
@@ -2861,7 +2861,7 @@ function openDailyReport(){const d=new Date().toISOString().slice(0,10);const ht
 function getDailyRows(date){let rows=[];const add=(type,list,fn)=> (list||[]).filter(x=>x.date===date).forEach(x=>rows.push({date,type,desc:fn(x),amount:Number(x.totalPrice??x.amount??x.totalCost??0)||0}));add('Production',appState.production,x=>`${x.productName||x.name||'Product'} — ${x.quantity||0} pcs`);add('Sales',appState.sales,x=>`${x.productName||''} / ${x.customerName||'Customer'} — ${x.qty||0} pcs`);add('Expense',appState.expenses,x=>`${x.category||'Expense'} — ${x.description||''}`);add('Stock',appState.stock,x=>`${x.name||x.fabricName||'Stock'} — ${x.qtyKg||x.qty||x.kg||0} kg in stock`);add('Orders',appState.orders,x=>`${x.productName||''} — ${x.customerName||''}`);return rows.sort((a,b)=>a.type.localeCompare(b.type));}
 function renderDailyReportModal(){const el=document.getElementById('dailyReportModalContent');if(!el)return;const date=document.getElementById('dailyReportDate')?.value||new Date().toISOString().slice(0,10),rows=getDailyRows(date),income=(appState.sales||[]).filter(x=>x.date===date).reduce((s,x)=>s+(Number(x.totalPrice)||0),0),expense=(appState.expenses||[]).filter(x=>x.date===date).reduce((s,x)=>s+(Number(x.amount)||0),0),prod=(appState.production||[]).filter(x=>x.date===date).reduce((s,x)=>s+(Number(x.quantity)||0),0);el.innerHTML=`<div class="daily-report-summary"><div class="stat"><div>${opT('የሽያጭ ገቢ','Sales revenue')}</div><div class="stat-value positive">${opMoney(income)}</div></div><div class="stat"><div>${opT('የተመዘገበ ወጪ','Expenses')}</div><div class="stat-value negative">${opMoney(expense)}</div></div><div class="stat"><div>${opT('የተመረተ ብዛት','Produced')}</div><div class="stat-value">${prod} pcs</div></div></div><div class="table-wrap"><table><thead><tr><th>${opT('አይነት','Type')}</th><th>${opT('ዝርዝር','Details')}</th><th>${opT('መጠን','Amount')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${opEsc(r.type)}</td><td>${opEsc(r.desc)}</td><td>${opMoney(r.amount)}</td></tr>`).join('')||`<tr><td colspan="3">${opT('በዚህ ቀን መዝገብ አልተገኘም','No records found for this date')}</td></tr>`}</tbody></table></div>`;}
 function printDailyReport(){renderDailyReportModal();window.print();}
-function printServiceReport(pageId){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===pageId));const title=document.querySelector('#'+pageId+' h2')?.innerText||'Business Report';const old=document.title;const isDashboard=pageId==='page-dashboard';document.body.classList.toggle('sgc-dashboard-color-print',isDashboard);document.title='ClickPaye - '+title;const cleanup=()=>{document.body.classList.remove('sgc-dashboard-color-print');document.title=old;window.removeEventListener('afterprint',cleanup);};window.addEventListener('afterprint',cleanup,{once:true});window.print();setTimeout(cleanup,2000);}
+function printServiceReport(pageId){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===pageId));const title=document.querySelector('#'+pageId+' h2')?.innerText||'Business Report';const old=document.title;document.title='ClickPaye - '+title;window.print();document.title=old;}
 function injectServiceTools(){document.querySelectorAll('.page').forEach(page=>{if(page.id==='page-dashboard'||page.id==='page-settings'||page.querySelector('.service-report-tools'))return;const head=page.querySelector('.section-head');if(!head)return;const tools=document.createElement('div');tools.className='service-report-tools no-print action-tools';tools.innerHTML=`<button class="btn daily-report-btn" onclick="openDailyReport()">📅 ${opT('የዕለት ሪፖርት','Daily report')}</button><button class="btn" onclick="printServiceReport('${page.id}')">🖨️ ${opT('ፕሪንት','Print')}</button>`;head.appendChild(tools);});}
 function renderOpsAnalytics(){const dash=document.getElementById('page-dashboard');if(!dash)return;let panel=document.getElementById('opsAnalyticsPanel');if(!panel){panel=document.createElement('div');panel.id='opsAnalyticsPanel';panel.className='ops-chart-grid';const extra=document.getElementById('dashboardExtraStats');if(extra)extra.insertAdjacentElement('afterend',panel);else dash.appendChild(panel);}const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));}const sums=days.map(date=>({date,inc:(appState.sales||[]).filter(x=>x.date===date).reduce((s,x)=>s+(Number(x.totalPrice)||0),0),exp:(appState.expenses||[]).filter(x=>x.date===date).reduce((s,x)=>s+(Number(x.amount)||0),0),qty:(appState.production||[]).filter(x=>x.date===date).reduce((s,x)=>s+(Number(x.quantity)||0),0)}));const max=Math.max(1,...sums.flatMap(x=>[x.inc,x.exp]));const bars=sums.map(x=>`<div class="ops-day"><div class="ops-bars"><div class="ops-bar" title="Income ${opMoney(x.inc)}" style="height:${(x.inc>0?Math.min(100,Math.max(1,x.inc/max*100)):0)}%;background:var(--green,#22a06b)"></div><div class="ops-bar" title="Expense ${opMoney(x.exp)}" style="height:${(x.exp>0?Math.min(100,Math.max(1,x.exp/max*100)):0)}%;background:var(--red,#dc4545)"></div></div><small>${x.date.slice(5)}</small></div>`).join('');const maxQty=Math.max(1,...sums.map(x=>x.qty));const production=sums.map(x=>`<div class="ops-day"><div class="ops-bars"><div class="ops-bar" title="${x.qty} pcs" style="height:${(x.qty>0?Math.min(100,Math.max(1,x.qty/maxQty*100)):0)}%;width:55%;background:var(--brand2,#c8ad75)"></div></div><small>${x.date.slice(5)}</small></div>`).join('');const low=(appState.stock||[]).filter(x=>Number(x.qtyKg??x.qty??x.kg??0)<=Number(x.minAlertKg??x.minAlert??x.minQty??5));panel.innerHTML=`<div class="panel"><div class="section-head"><h3>📊 ${opT('የ7 ቀን ገቢ እና ወጪ ትንተና','7-day revenue & expense analytics')}</h3><button class="btn daily-report-btn" onclick="openDailyReport()">📅 ${opT('የዕለት ሪፖርት','Daily report')}</button><button class="btn" onclick="printServiceReport('page-dashboard')">🖨️ ${opT('ፕሪንት','Print')}</button></div><div class="ops-mini-bars">${bars}</div><div class="ops-legend"><span>🟩 ${opT('ገቢ','Income')}</span><span>🟥 ${opT('ወጪ','Expense')}</span></div></div><div class="panel"><div class="section-head"><h3>👕 ${opT('የዕለት ምርት ብዛት','Daily production volume')}</h3></div><div class="ops-mini-bars">${production}</div><div class="ops-legend">${opT('በቀን የተመዘገበ የምርት ብዛት (ፍሬ)','Pieces produced per day')}</div></div><div class="panel ops-alert" style="grid-column:1/-1"><div class="section-head"><h3>⚠️ ${opT('የእስቶክ ማስጠንቀቂያ','Low-stock watchlist')}</h3><button class="btn" onclick="switchPage('stock')">${opT('እስቶክ ክፈት','Open stock')}</button></div>${low.length?`<div class="table-wrap"><table><thead><tr><th>${opT('የዕቃ ስም','Item')}</th><th>${opT('ያለው መጠን','Available')}</th><th>${opT('ዝቅተኛ መጠን','Minimum')}</th></tr></thead><tbody>${low.map(x=>`<tr><td>${opEsc(x.name||x.fabricName||'-')}</td><td class="negative">${Number(x.qtyKg??x.qty??x.kg??0)} kg</td><td>${Number(x.minAlertKg??x.minAlert??x.minQty??5)} kg</td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">${opT('አሁን ዝቅተኛ እስቶክ የለም።','No low-stock items detected right now.')}</p>`}</div>`;}
 
@@ -2925,7 +2925,7 @@ document.addEventListener('DOMContentLoaded',()=>{try{renderOpsAnalytics();injec
   style.textContent=`
   .cp-daily-center{margin-top:18px}.cp-daily-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.cp-daily-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.cp-daily-kpi{padding:14px;border:1px solid var(--line,var(--border,#ddd));border-radius:14px;background:var(--card,var(--panel,#fff));min-width:0}.cp-daily-kpi small{display:block;color:var(--muted,#777);font-size:11px}.cp-daily-kpi strong{display:block;margin-top:7px;font-size:clamp(15px,2vw,21px);overflow-wrap:anywhere}.cp-daily-note{padding:12px 14px;border-radius:12px;background:rgba(36,156,112,.09);border:1px solid rgba(36,156,112,.22);margin:10px 0;line-height:1.65;font-size:13px}.cp-daily-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cp-daily-meter{height:8px;border-radius:999px;background:rgba(120,120,120,.16);overflow:hidden;margin-top:6px}.cp-daily-meter span{display:block;height:100%;background:var(--brand2,#c8ad75);border-radius:999px}.cp-danger-panel{border:1px solid rgba(220,65,75,.4)!important}.cp-reg-reset{margin-top:10px;width:100%;justify-content:center}.cp-report-inline{margin-top:12px}
   @media(max-width:760px){.cp-daily-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-daily-grid{grid-template-columns:1fr}.cp-daily-head .btn-row{width:100%}.cp-daily-head button{flex:1}}
-  @media print{.no-print,.cp-daily-head button,.cp-daily-head input{display:none!important}.cp-daily-kpi,.panel{break-inside:avoid}.cp-daily-center{color:#111;background:#fff}}
+  @media print{.no-print,.cp-daily-head button,.cp-daily-head input{display:none!important}.cp-daily-kpi,.panel{break-inside:avoid}}
   `;
   document.head.appendChild(style);
 })();
@@ -3630,11 +3630,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  body.sgc-print-category #page-dashboard > *{display:none!important}
  body.sgc-print-category #page-dashboard > .grid.stats.sgc-print-active,
  body.sgc-print-category #page-dashboard #dashboardExtraStats.sgc-print-active,
- body.sgc-print-category #page-dashboard #sgcMonthlyFinishedDashboard.sgc-print-active{display:grid!important;visibility:visible!important;background:#fff!important;color:#111!important;border:1px solid #aaa!important;box-shadow:none!important}
+ body.sgc-print-category #page-dashboard #sgcMonthlyFinishedDashboard.sgc-print-active{display:grid!important;visibility:visible!important;box-shadow:none!important}
  body.sgc-print-category #page-dashboard #sgcMonthlyFinishedDashboard.sgc-print-active{display:block!important}
  body.sgc-print-category #page-dashboard .sgc-print-active .stat,
- body.sgc-print-category #page-dashboard .sgc-print-active .sgc-monthly-kpi{background:#fff!important;color:#111!important;border:1px solid #aaa!important}
- body.sgc-print-category #page-dashboard .sgc-print-active *{color:#111!important}
+ body.sgc-print-category #page-dashboard .sgc-print-active .sgc-monthly-kpi{border:1px solid rgba(128,128,128,.45)!important}
  body.sgc-print-category #page-dashboard .sgc-dashboard-category-head button{display:none!important}
 }
 </style>
@@ -6514,20 +6513,26 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 
 
 
-
-<style id="sgc-dashboard-color-print-style">
-/* Dashboard reports print in full brand color; all tool/service pages retain monochrome printing. */
+<style id="sgc-full-color-print-fix">
 @media print {
-  body.sgc-dashboard-color-print #page-dashboard,
-  body.sgc-dashboard-color-print #page-dashboard * {
+  *, *::before, *::after {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    color: revert !important;
-    background-color: revert !important;
-    background-image: revert !important;
-    border-color: revert !important;
+  }
+  html, body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .panel, .stat, .sgc-pro-panel, .cutting-hero,
+  .sgc-monthly-finished, .sgc-monthly-kpi,
+  .pa-kpi, .cp-daily-kpi, .cp-daily-note,
+  .ops-bar, .pa-bar, .sgc-dashboard-category-head,
+  th, td, tr, table {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
 </style>
+
 </body>
 </html>
