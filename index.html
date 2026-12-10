@@ -4536,7 +4536,8 @@ function lineInValueTotal(productId){
   return sewingRows(productId).reduce((a,r)=>a+Math.max(0,num(r.lineIn))*num(r.unitPrice??product?.unitPrice),0);
 }
 function packedTotal(productId){
-  return (appState.packingRecords||[]).filter(r=>r.productId===productId)
+  const product=(appState.products||[]).find(p=>p.id===productId);
+  return (appState.packingRecords||[]).filter(r=>r.productId===productId||(product&&r.productName===product.name))
     .reduce((a,r)=>a+Math.max(0,num(r.qty)),0);
 }
 function sewingRemaining(productId){return Math.max(0,lineInTotal(productId)-packedTotal(productId));}
@@ -4588,7 +4589,7 @@ function ensurePackingPage(){
       <div class="sgc-flow-card">
         <h3>የማሸጊያ ሂደት</h3>
         <p class="muted">የምርት ስሙ ከስፌት መስመር ይመጣል። ብዛቱ ሲመዘገብ ከስፌት ቀሪ ስራ ይቀነሳል።</p>
-        <div class="sgc-flow-table"><table><thead><tr><th>የምርት ስም</th><th>ወደ ስፌት የገባ</th><th>የገባ ዋጋ</th><th>የታሸገ</th><th>ቀሪ የስፌት ስራ</th><th>ቀሪ ዋጋ</th></tr></thead><tbody id="sgcPackingSummaryBody"></tbody></table></div>
+        <div class="sgc-flow-table"><table><thead><tr><th>የምርት ስም</th><th>ካታጎሪ</th><th>ወደ ስፌት የገባ (ሁሉም ቀናት)</th><th>የገባ ዋጋ</th><th>የታሸገ</th><th>ቀሪ የስፌት ስራ</th><th>ቀሪ ዋጋ</th></tr></thead><tbody id="sgcPackingSummaryBody"></tbody></table></div>
       </div>`;
     $('businessApp')?.querySelector('.content')?.appendChild(page);
   }
@@ -4680,8 +4681,8 @@ function sgcRenderPackingAndFinished(){
   const body=$('sgcPackingSummaryBody');
   if(body)body.innerHTML=products.filter(p=>lineInTotal(p.id)>0).map(p=>{
     const line=lineInTotal(p.id),packed=packedTotal(p.id),rem=Math.max(0,line-packed);
-    return `<tr><td><strong>${esc(p.name)}</strong></td><td>${line.toLocaleString()} pcs</td><td>${money(lineInValueTotal(p.id))}</td><td>${packed.toLocaleString()} pcs</td><td>${rem.toLocaleString()} pcs</td><td>${money(rem*num(p.unitPrice))}</td></tr>`;
-  }).join('')||'<tr><td colspan="6">እስካሁን ወደ ስፌት የገባ መረጃ የለም።</td></tr>';
+    return `<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.category||p.name||'-')}</td><td><strong>${line.toLocaleString()} pcs</strong></td><td>${money(lineInValueTotal(p.id))}</td><td>${packed.toLocaleString()} pcs</td><td>${rem.toLocaleString()} pcs</td><td>${money(rem*num(p.unitPrice))}</td></tr>`;
+  }).join('')||'<tr><td colspan="7">እስካሁን ወደ ስፌት የገባ መረጃ የለም።</td></tr>';
   const finishedBody=$('sgcFinishedBody');
   if(finishedBody)finishedBody.innerHTML=products.filter(p=>packedTotal(p.id)>0).map(p=>{
     const packed=packedTotal(p.id),sold=(appState.sales||[]).filter(s=>(s.productId===p.id)||s.productName===p.name).reduce((a,s)=>a+num(s.qty),0),finished=Math.max(0,packed-sold);
@@ -6642,6 +6643,76 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
    };
  }
 
+})();
+</script>
+
+
+<!-- SGC FINAL FIX: cumulative sewing/packing totals and period-based category reports -->
+<style id="sgc-sewing-period-report-style">
+#sgcSewProductSummary .sgc-period-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#sgcSewProductSummary .sgc-period-tools .btn{min-width:90px}
+#sgcSewProductSummary .sgc-period-tools .btn.active{background:linear-gradient(120deg,#b98b43,#e2c27b)!important;color:#21180d!important;border-color:#f0d99e!important;font-weight:800}
+#sgcSewProductSummary .sgc-period-total{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;padding:12px;border:1px solid #a88a54;border-radius:10px;background:rgba(181,139,65,.10)}
+</style>
+<script id="sgc-sewing-period-report-script">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const n=v=>Number.isFinite(Number(v))?Number(v):0;
+ const money=v=>n(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const en=()=>typeof currentLang!=='undefined'&&currentLang==='en';
+ const label=(a,b)=>en()?b:a;
+ const getRows=()=>Array.isArray(appState.sewing)?appState.sewing:[];
+ const getAnchor=()=> $('sgcSewDate')?.value || new Date().toISOString().slice(0,10);
+ const dateOf=v=>String(v||'').slice(0,10);
+ function periodRange(kind,anchor){
+   const d=new Date(anchor+'T12:00:00');
+   if(Number.isNaN(d.getTime()))return {start:anchor,end:anchor};
+   const start=new Date(d),end=new Date(d);
+   if(kind==='day'){}
+   else if(kind==='week'){const day=(d.getDay()+6)%7;start.setDate(d.getDate()-day);end.setDate(start.getDate()+6);}
+   else if(kind==='month'){start.setDate(1);end.setMonth(start.getMonth()+1,0);}
+   else if(kind==='quarter'){const q=Math.floor(d.getMonth()/3);start.setMonth(q*3,1);end.setMonth(q*3+3,0);}
+   else if(kind==='year'){start.setMonth(0,1);end.setMonth(11,31);}
+   const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+   return {start:iso(start),end:iso(end)};
+ }
+ function render(){
+   const panel=$('sgcSewProductSummary');if(!panel)return;
+   const kind=window.__sgcSewReportPeriod||'day',anchor=getAnchor(),range=periodRange(kind,anchor);
+   const rows=getRows().filter(r=>{const d=dateOf(r.date);return d>=range.start&&d<=range.end;});
+   const groups=new Map();
+   rows.forEach(r=>{
+     const key=String(r.productId||r.productName||'')+'|'+String(r.category||'');
+     if(!groups.has(key))groups.set(key,{name:r.productName||'-',category:r.category||r.productName||'-',lineIn:0,packed:0,lineValue:0,packedValue:0,days:new Set()});
+     const g=groups.get(key),qty=Math.max(0,n(r.lineIn)),packed=Math.max(0,n(r.completed)),price=n(r.unitPrice);
+     g.lineIn+=qty;g.packed+=packed;g.lineValue+=qty*price;g.packedValue+=packed*price;if(r.date)g.days.add(dateOf(r.date));
+   });
+   const list=[...groups.values()].sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
+   const sum=list.reduce((a,g)=>({lineIn:a.lineIn+g.lineIn,packed:a.packed+g.packed,lineValue:a.lineValue+g.lineValue,packedValue:a.packedValue+g.packedValue}),{lineIn:0,packed:0,lineValue:0,packedValue:0});
+   const rem=Math.max(0,sum.lineIn-sum.packed);
+   const periods=[['day',label('የቀን ሪፖርት','Daily')],['week',label('የሳምንት ሪፖርት','Weekly')],['month',label('የወር ሪፖርት','Monthly')],['quarter',label('የ3 ወር ሪፖርት','3 Months')],['year',label('የአመት ሪፖርት','Yearly')]];
+   panel.innerHTML=`
+    <div class="section-head"><div><h3>📋 ${label('በምርትና በካታጎሪ የተደራጀ ሪፖርት','Product & Category Report')}</h3>
+    <p>${label('የተመረጠው ቀን','Selected date')}: ${esc(anchor)} · ${label('የሪፖርት ወሰን','Report period')}: ${esc(range.start)} — ${esc(range.end)}</p></div>
+    <button class="btn no-print" onclick="printServiceReport('page-sewing')">🖨️ ${label('ሪፖርት ፕሪንት','Print report')}</button></div>
+    <div class="sgc-period-tools no-print">${periods.map(([k,t])=>`<button type="button" class="btn ${kind===k?'active':''}" onclick="sgcSetSewReportPeriod('${k}')">${t}</button>`).join('')}</div>
+    <div class="sgc-period-total"><span><b>${label('ወደ መስመር የገባ','Line-in')}: ${sum.lineIn.toLocaleString()} pcs</b></span>
+    <span><b>${label('የታሸገ','Packed')}: ${sum.packed.toLocaleString()} pcs</b></span>
+    <span><b>${label('ቀሪ ስራ','Remaining')}: ${rem.toLocaleString()} pcs</b></span>
+    <span>${label('የገባ ዋጋ','Line-in value')}: <b>${money(sum.lineValue)}</b></span></div>
+    <div class="table-wrap"><table><thead><tr><th>${label('ምርት','Product')}</th><th>${label('ካታጎሪ','Category')}</th><th>${label('ወደ መስመር የገባ','Line-in')}</th><th>${label('የገባ ዋጋ','Line-in value')}</th><th>${label('የታሸገ','Packed')}</th><th>${label('የታሸገ ዋጋ','Packed value')}</th><th>${label('ቀሪ ስራ','Remaining')}</th></tr></thead>
+    <tbody>${list.map(g=>`<tr><td>${esc(g.name)}</td><td>${esc(g.category)}</td><td><b>${g.lineIn.toLocaleString()} pcs</b></td><td>${money(g.lineValue)}</td><td>${g.packed.toLocaleString()} pcs</td><td>${money(g.packedValue)}</td><td>${Math.max(0,g.lineIn-g.packed).toLocaleString()} pcs</td></tr>`).join('')||`<tr><td colspan="7">${label('በዚህ የሪፖርት ወሰን ውስጥ መረጃ የለም።','No records in this report period.')}</td></tr>`}</tbody></table></div>`;
+ }
+ window.sgcSetSewReportPeriod=function(kind){if(!['day','week','month','quarter','year'].includes(kind))return;window.__sgcSewReportPeriod=kind;render();};
+ const previous=window.sgcRenderSewing;
+ if(typeof previous==='function'&&!previous.__sgcPeriodWrapped){
+   const wrapped=function(){const result=previous.apply(this,arguments);try{render();}catch(e){console.warn('Sewing period report:',e);}return result;};
+   wrapped.__sgcPeriodWrapped=true;window.sgcRenderSewing=wrapped;
+ }
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='sgcSewDate')render();});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(render,0));else setTimeout(render,0);
 })();
 </script>
 
