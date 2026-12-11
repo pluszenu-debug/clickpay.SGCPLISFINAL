@@ -6768,5 +6768,135 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 })();
 </script>
 
+
+<!-- Targeted correction: Stock report views and cutting follow-up columns/calculations -->
+<style id="sgc-targeted-stock-cutting-fix">
+#sgcStockReportViews{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#sgcStockReportViews .stock-view-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+#sgcStockReportViews .stock-view-buttons .active{background:linear-gradient(135deg,#9de4df,#36a9b1)!important;color:#102b39!important;font-weight:900}
+#sgcStockReportViews table{min-width:560px}
+#sgcStockReportViews .stock-view-note{font-size:11px;color:var(--muted);margin:5px 0 12px;line-height:1.7}
+</style>
+<script id="sgc-targeted-stock-cutting-fix-script">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const n=v=>Number.isFinite(Number(v))?Number(v):0;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const en=()=>String(window.currentLang||'').toLowerCase()==='en';
+ const L=(a,b)=>en()?b:a;
+ const fmt=v=>n(v).toLocaleString(undefined,{maximumFractionDigits:2});
+ const money=v=>fmt(v)+' ETB';
+ const state=()=>window.appState||{};
+ const products=()=>state().products||[];
+ const categoryOf=(p)=>p?.category||p?.productCategory||p?.name||'-';
+ const prodFor=(r)=>products().find(p=>String(p.id)===String(r.productId))||products().find(p=>String(p.name||'').trim()===String(r.productName||'').trim())||null;
+ const dateOf=r=>String(r?.date||'').slice(0,10)||'-';
+
+ function stockRows(kind){
+   const s=state();
+   if(kind==='raw'){
+     const rows=(s.stockLogs||[]).map(x=>({date:dateOf(x),type:x.name||x.fabricName||x.itemName||L('ጥሬ እቃ','Raw material'),qty:n(x.addedKg),value:n(x.addedCost)}));
+     if(rows.length)return rows;
+     return (s.stock||[]).map(x=>({date:dateOf(x),type:x.name||x.itemName||L('ጥሬ እቃ','Raw material'),qty:n(x.qtyKg),value:n(x.qtyKg)*n(x.unitCostKg)}));
+   }
+   if(kind==='cut'){
+     return products().filter(p=>n(p.cutStockQty)>0).map(p=>({date:'—',type:categoryOf(p),qty:n(p.cutStockQty),value:n(p.cutStockQty)*n(p.avgUnitCost||p.unitCost||0)}));
+   }
+   if(kind==='line'){
+     const groups=new Map();
+     (s.sewing||[]).forEach(r=>{
+       const p=prodFor(r),key=String(r.category||categoryOf(p)||r.productName||'-');
+       if(!groups.has(key))groups.set(key,{date:dateOf(r),type:key,qty:0,value:0});
+       const g=groups.get(key);g.qty+=n(r.lineIn);g.value+=n(r.lineIn)*n(r.unitPrice??p?.unitPrice);
+       if(dateOf(r)>g.date)g.date=dateOf(r);
+     });
+     return [...groups.values()];
+   }
+   if(kind==='packed'){
+     const groups=new Map();
+     (s.packingRecords||[]).forEach(r=>{
+       const p=prodFor(r),key=String(categoryOf(p)||r.category||r.productName||'-');
+       if(!groups.has(key))groups.set(key,{date:dateOf(r),type:key,qty:0,value:0});
+       const g=groups.get(key);g.qty+=n(r.qty);g.value+=n(r.value??(n(r.qty)*n(r.unitPrice??p?.unitPrice)));
+       if(dateOf(r)>g.date)g.date=dateOf(r);
+     });
+     return [...groups.values()];
+   }
+   return [];
+ }
+ const stockViews=[
+   ['raw','🧵 '+L('የጥሬ እቃ እስቶክ','Raw Material Stock')],
+   ['cut','✂️ '+L('የቆረጣ እስቶክ','Cutting Stock')],
+   ['line','🪡 '+L('ወደ ስፌት መስመር የገባ','Entered Sewing Line')],
+   ['packed','📦 '+L('የታሸገ እስቶክ','Packed Stock')]
+ ];
+ let active='raw';
+ function renderStockView(){
+   const panel=$('sgcStockReportViews');if(!panel)return;
+   const rows=stockRows(active).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+   const qty=rows.reduce((a,r)=>a+n(r.qty),0),value=rows.reduce((a,r)=>a+n(r.value),0);
+   const body=rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.type)}</td><td>${fmt(r.qty)} ${active==='raw'?L('ኪ.ግ','kg'):L('ፍሬ','pcs')}</td><td>${money(r.value)}</td></tr>`).join('');
+   panel.innerHTML=`<h3>📦 ${L('የእስቶክ ሪፖርት','Stock Report')}</h3>
+    <div class="stock-view-buttons no-print">${stockViews.map(([k,t])=>`<button type="button" class="btn ${active===k?'active':''}" data-stock-view="${k}">${t}</button>`).join('')}</div>
+    <p class="stock-view-note">${active==='raw'?L('የጨርቅና ጥሬ እቃ እስቶክ መጠንና ዋጋ።','Raw fabric/material stock quantity and value.'):active==='cut'?L('ከቆረጣ በኋላ ወደ ስፌት ያልገባ ቀሪ ብዛት በልብስ ካታጎሪ።','Cut pieces not yet transferred to sewing, grouped by garment category.'):active==='line'?L('ከቆረጣ ወደ ስፌት መስመር የገባው ብዛት ብቻ።','Only quantities transferred from cutting into the sewing line.'):L('በእውነት የታሸጉ ልብሶች በካታጎሪና ዋጋ።','Only packed garments, grouped by category with value.')}</p>
+    <div class="sgc-ur-summary"><span class="sgc-ur-chip">${L('ጠቅላላ ብዛት','Total quantity')} <strong>${fmt(qty)} ${active==='raw'?L('ኪ.ግ','kg'):L('ፍሬ','pcs')}</strong></span><span class="sgc-ur-chip">${L('ጠቅላላ ዋጋ','Total value')} <strong>${money(value)}</strong></span></div>
+    <div class="table-wrap"><table><thead><tr><th>${L('ቀን','Date')}</th><th>${L('የምርት አይነት / ካታጎሪ','Product type / Category')}</th><th>${L('ብዛት','Quantity')}</th><th>${L('ዋጋ መጠን','Total value')}</th></tr></thead><tbody>${body||`<tr><td colspan="4">${L('መረጃ አልተገኘም።','No records found.')}</td></tr>`}</tbody></table></div>`;
+   panel.querySelectorAll('[data-stock-view]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.stockView;renderStockView();}));
+ }
+ function ensureStockReport(){
+   const page=$('page-stock');if(!page)return;
+   // Hide the previous generic stock table/report block to prevent duplicate or misleading category columns.
+   const old=$('sgcUnifiedReport_stock');if(old)old.style.display='none';
+   let panel=$('sgcStockReportViews');
+   if(!panel){panel=document.createElement('section');panel.id='sgcStockReportViews';panel.className='panel';const anchor=page.querySelector('.section-head');if(anchor)anchor.insertAdjacentElement('afterend',panel);else page.appendChild(panel);}
+   renderStockView();
+ }
+ function fixCuttingTable(){
+   const page=$('page-cutting');if(!page)return;
+   const table=page.querySelector('#cuttingTableBody')?.closest('table');if(!table)return;
+   const heads=[L('ቀን','Date'),L('የምርት ስም','Product Name'),L('ኪሎ','Kg'),L('መደብ','Qty per Layer'),L('ሌየር','Layers'),L('አጠቃላይ ብዛት','Total Quantity'),L('ኮንሰምፕሽን (ፍሬ/ኪሎ)','Consumption (pcs/kg)'),L('ጠቅላላ ዋጋ','Total Cost'),L('ተግባር','Actions')];
+   const tr=table.querySelector('thead tr');if(tr)tr.innerHTML=heads.map(x=>'<th>'+x+'</th>').join('');
+   const body=$('cuttingTableBody');if(!body)return;
+   const rows=(state().cutting||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+   body.innerHTML=rows.map(c=>`<tr>
+    <td>${esc(c.date)}</td><td><strong>${esc(c.productName)}</strong></td><td>${n(c.totalKg).toLocaleString(undefined,{maximumFractionDigits:3})} kg</td>
+    <td>${fmt(c.qtyPerLayer)}</td><td>${fmt(c.layers)}</td><td><strong>${fmt(n(c.layers)*n(c.qtyPerLayer))} pcs</strong></td>
+    <td>${(n(c.totalKg)>0?(n(c.layers)*n(c.qtyPerLayer))/n(c.totalKg):0).toFixed(4)} pcs/kg</td>
+    <td>${money(c.materialCost)}</td><td class="cutting-action"><button class="btn sm" onclick="openCuttingModal('${esc(c.id)}')">✏️ ${L('ኤዲት','Edit')}</button> <button class="btn sm danger" onclick="deleteCuttingRecord('${esc(c.id)}')">🗑️ ${L('ሰርዝ','Delete')}</button></td></tr>`).join('')||`<tr><td colspan="9">${L('ገና የቆረጣ መዝገብ የለም።','No cutting records yet.')}</td></tr>`;
+   // Keep the live calculation mathematically consistent: pieces per kg = total pieces / kg.
+   const calc=window.calculateCuttingSummary;
+   if(typeof calc==='function'&&!calc.__sgcCorrectConsumption){
+     const wrapped=function(){const r=calc.apply(this,arguments);const layers=n($('cutLayers')?.value),per=n($('cutQtyPerLayer')?.value),kg=n($('cutTotalKg')?.value),el=$('cutCalcConsumption');if(el)el.textContent=(kg?layers*per/kg:0).toFixed(4)+' pcs/kg';return r;};
+     wrapped.__sgcCorrectConsumption=true;window.calculateCuttingSummary=wrapped;
+   }
+ }
+ function refresh(){ensureStockReport();fixCuttingTable();}
+ const oldRenderStock=window.renderStockTable;
+ if(typeof oldRenderStock==='function'&&!oldRenderStock.__sgcStockReportWrapped){
+   const w=function(){const r=oldRenderStock.apply(this,arguments);try{ensureStockReport();}catch(e){console.warn(e);}return r;};
+   w.__sgcStockReportWrapped=true;window.renderStockTable=w;
+ }
+ const oldCut=window.renderCuttingTable;
+ if(typeof oldCut==='function'&&!oldCut.__sgcCutTableWrapped){
+   const w=function(){const r=oldCut.apply(this,arguments);try{fixCuttingTable();}catch(e){console.warn(e);}return r;};
+   w.__sgcCutTableWrapped=true;window.renderCuttingTable=w;
+ }
+ const oldSave=window.saveSystemState;
+ if(typeof oldSave==='function'&&!oldSave.__sgcStockCutWrapped){
+   const w=function(){const r=oldSave.apply(this,arguments);setTimeout(refresh,0);return r;};
+   w.__sgcStockCutWrapped=true;window.saveSystemState=w;
+ }
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,350));
+ setTimeout(refresh,700);
+ const oldSwitch=window.switchPage;
+ if(typeof oldSwitch==='function'&&!oldSwitch.__sgcStockCutSwitchWrapped){
+   const w=function(){const r=oldSwitch.apply(this,arguments);setTimeout(refresh,0);return r;};
+   w.__sgcStockCutSwitchWrapped=true;window.switchPage=w;
+ }
+ window.sgcRefreshStockCuttingFix=refresh;
+})();
+</script>
+
 </body>
 </html>
