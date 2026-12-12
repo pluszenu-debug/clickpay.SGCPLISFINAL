@@ -3132,7 +3132,6 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{addStyles()
   };
   window.exportCuttingCSV=function(){const rows=[['Date','Fabric','Product','Category','Layers','QuantityPerLayer','TotalQuantity','TotalKg','PiecesPerKg','UnitCostKg','FabricCost','Notes'],...(appState.cutting||[]).map(c=>[c.date,c.fabricName,c.productName,c.category,c.layers,c.qtyPerLayer,c.totalQty,c.totalKg,(num(c.totalKg)?num(c.totalQty)/num(c.totalKg):0),c.unitCostKg,c.materialCost,c.notes])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`ClickPaye_Cutting_${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);};
   // Linked cutting batches must be edited or deleted through Cutting Control to prevent double stock movements.
- 
   const oldOpenProduction=window.openProductionModal;
   window.openProductionModal=function(id=null){if(id){const p=(appState.production||[]).find(x=>x.id===id);if(p?.sourceCuttingId){showToast(t('ይህ ምርት ከቆረጣ ጋር የተያያዘ ነው። ለማስተካከል የቆረጣ ክትትል ፔጅን ይጠቀሙ።','This production batch is linked to cutting. Edit it from Cutting Control to keep stock synchronized.'));switchPage('cutting');openCuttingModal(p.sourceCuttingId);return;}}return oldOpenProduction.apply(this,arguments);};
   const oldDeleteProduction=window.deleteProduction;
@@ -3232,6 +3231,7 @@ function expiryCheck(){const sub=appState.subscription||{};if(!sub.plan||!sub.en
 window.exportAllDataCSV=window.exportAllDataCSV||function(){if(typeof exportDataExcel==='function')return exportDataExcel();if(typeof exportAllData==='function')return exportAllData();if(typeof exportDataCSV==='function')return exportDataCSV();if(typeof exportComprehensiveCSV==='function')return exportComprehensiveCSV();showToast(T('Excel/CSV ማውረጃ ተግባር አልተገኘም። Settings ውስጥ Backup ይጠቀሙ።','Use Backup/Export in Settings to download your spreadsheet data.'));};
 const origSwitch=window.switchPage;window.switchPage=function(key){if(appState.subscription?.plan==='weekly'&&(key==='sewing'||key==='cutting')){showToast(T('የቆረጣ እና የስፌት ክትትል ከወር ፓኬጅ ጀምሮ ይገኛል።','Cutting and sewing control are available from the monthly package.'));return;}if(key==='sewing'){ensureSewingPage();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));$('page-sewing')?.classList.add('active');document.querySelector('.sidebar .nav-btn[onclick*="sewing"]')?.classList.add('active');if($('topTitle'))$('topTitle').textContent='SEWING LINE CONTROL';$('sidebar')?.classList.remove('open');$('mobileOverlay')?.classList.remove('show');sgcRenderSewing();return;}return origSwitch.apply(this,arguments);};
 const origRender=window.renderAllComponents;window.renderAllComponents=function(){if(typeof origRender==='function')origRender.apply(this,arguments);try{enforceBrand();ensureModePanel();ensureSewingPage();sgcRenderSewing();renderTargetStatus();fixConsumptionLabel();injectPrintButtons();ensureAdBoard();ensureHelpAndChannel();applyPackageVisibility();expiryCheck();}catch(e){console.warn('SGC upgrade render',e);}};
+  
 const origSave=window.saveSystemState;window.saveSystemState=function(){const r=origSave.apply(this,arguments);try{enforceBrand();renderTargetStatus();sgcRenderSewing();}catch(e){}return r;};
 document.addEventListener('DOMContentLoaded',()=>{try{enforceBrand();ensureModePanel();ensureSewingPage();sgcRenderSewing();renderTargetStatus();fixConsumptionLabel();injectPrintButtons();ensureAdBoard();ensureHelpAndChannel();applyPackageVisibility();expiryCheck();}catch(e){console.warn(e);}});
 setInterval(()=>{try{expiryCheck();renderTargetStatus();}catch(e){}},60000);
@@ -4511,17 +4511,7 @@ function ensurePackingLedger(){
   if(!nonWeekly())return;
   appState.packingRecords=Array.isArray(appState.packingRecords)?appState.packingRecords:[];
   if(appState.packingLedgerSeeded)return;
-  // Existing sewing "completed" quantities are treated as already-packed history once.
-  (appState.sewing||[]).forEach(r=>{
-    const q=Math.max(0,num(r.completed));
-    if(q>0 && !(appState.packingRecords||[]).some(x=>x.sewingId===r.id)){
-      appState.packingRecords.push({
-        id:'pack_seed_'+r.id,sewingId:r.id,date:r.date||today(),
-        productId:r.productId,productName:r.productName,qty:q,
-        unitPrice:num(r.unitPrice),value:q*num(r.unitPrice),seed:true
-      });
-    }
-  });
+  // Only explicit packing records count as packed. Sewing.completed is NOT packing data.
   appState.packingLedgerSeeded=true;
   try{localStorage.setItem('clickpaye_garment_platinum_state',JSON.stringify(appState));}catch(e){}
 }
@@ -7576,7 +7566,7 @@ window.sgcRefreshRequestedFixes=refresh;
  const unitPrice=r=>Math.max(0,N(r.unitPrice)||N(productFor(r)?.unitPrice));
  const packedFor=r=>{
    const linked=packs().filter(x=>String(x.sewingId||'')===String(r.id||''));
-   return linked.length?linked.reduce((a,x)=>a+Math.max(0,N(x.qty??x.quantity)),0):Math.max(0,N(r.completed));
+   return linked.reduce((a,x)=>a+Math.max(0,N(x.qty??x.quantity)),0);
  };
  function fixSewingCalculations(){
    const body=$('sgcPackingSummaryBody');
@@ -7733,3 +7723,90 @@ window.sgcRefreshRequestedFixes=refresh;
 
 </body>
 </html>
+
+<style id="sgc-final-packed-print-patch">
+@media print {
+  html,body { background:#fff!important; color:#263442!important; }
+  body.dark-theme, body.dark-theme * { color:#263442!important; }
+  .page,.page.active,.content,.app,.main { display:block!important; visibility:visible!important; opacity:1!important; }
+  .panel,.card,.stat,.sgc-flow-card,.sgc-flow-kpi,.sgc-pro-kpi,.sgc-finance-kpi,
+  .sgc-summary-item,.sgc-dash-kpi,.sgc-dashboard-wide,.sgc-result-box,.result-box,
+  .sgc-cut-rem-panel,#sgcCutRemainingPanel { background:#f1f5f9!important; color:#263442!important; border-color:#cbd5e1!important; }
+  th { background:#e2e8f0!important; color:#1e293b!important; }
+  td { background:#fff!important; color:#263442!important; }
+  p,span,strong,b,small,label,em,div,li,h1,h2,h3,h4 { text-shadow:none!important; }
+}
+</style>
+<script id="sgc-final-authoritative-fix">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id), S=()=>window.appState||{};
+ const arr=x=>Array.isArray(x)?x:[], n=x=>{const v=Number(x);return Number.isFinite(v)?v:0;};
+ const L=(am,en)=>String(window.currentLang||'am').toLowerCase()==='en'?en:am;
+ const money=x=>n(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
+ const qty=x=>n(x).toLocaleString(undefined,{maximumFractionDigits:2});
+ const products=()=>arr(S().products), sewing=()=>arr(S().sewing);
+ // Seed/legacy rows are excluded: a real packing transaction is the ONLY source of packed quantity/value.
+ const packing=()=>arr(S().packingRecords).filter(x=>x&&!x.seed);
+ const productFor=r=>products().find(p=>String(p.id)===String(r.productId))||products().find(p=>String(p.name||'')===String(r.productName||''));
+ const priceFor=(r,p)=>Math.max(0,n(r.unitPrice)||n(p?.unitPrice)||n(sewing().find(s=>String(s.id)===String(r.sewingId))?.unitPrice));
+ function renderPackedSummary(){
+   const body=$('sgcPackingSummaryBody');
+   if(body){
+     const groups=new Map();
+     products().forEach(p=>{
+       const rows=sewing().filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
+       const packRows=packing().filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
+       const line=rows.reduce((a,r)=>a+Math.max(0,n(r.lineIn)),0);
+       const lineValue=rows.reduce((a,r)=>a+Math.max(0,n(r.lineIn))*priceFor(r,p),0);
+       const packed=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity)),0);
+       // Value is monetary only: actual packed qty multiplied by the product's unit price.
+       const packedValue=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity))*priceFor(r,p),0);
+       const remaining=Math.max(0,line-packed);
+       const remainingValue=rows.reduce((a,r)=>{
+         const used=packing().filter(x=>String(x.sewingId||'')===String(r.id||'')).reduce((z,x)=>z+Math.max(0,n(x.qty??x.quantity)),0);
+         return a+Math.max(0,n(r.lineIn)-used)*priceFor(r,p);
+       },0);
+       if(line||packed)groups.set(String(p.id),{p,line,lineValue,packed,packedValue,remaining,remainingValue,category:rows.find(r=>r.category)?.category||p.category||'-'});
+     });
+     // Keep packing-only products visible even if their sewing record is no longer present.
+     packing().forEach(r=>{const p=productFor(r);if(!p&&!groups.has('orphan:'+String(r.productName||'-'))){const name=String(r.productName||'-');const rows=packing().filter(x=>String(x.productName||'-')===name);const packed=rows.reduce((a,x)=>a+Math.max(0,n(x.qty??x.quantity)),0);const packedValue=rows.reduce((a,x)=>a+Math.max(0,n(x.qty??x.quantity))*priceFor(x,null),0);groups.set('orphan:'+name,{p:{name},line:0,lineValue:0,packed,packedValue,remaining:0,remainingValue:0,category:'-'});}});
+     const table=body.closest('table'),head=table?.querySelector('thead tr');
+     if(head)head.innerHTML=[L('የምርት ስም','Product Name'),L('ካታጎሪ','Category'),L('ወደ ስፌት የገባ','Entered into Sewing'),L('የገባ ዋጋ','Line-in Value'),L('የታሸገ ብዛት','Packed Quantity'),L('የታሸገ ዋጋ','Packed Value'),L('ቀሪ ስፌት ላይ ያለ','Remaining in Sewing'),L('ቀሪ ስፌት ዋጋ','Remaining Sewing Value')].map(x=>'<th>'+x+'</th>').join('');
+     body.innerHTML=[...groups.values()].map(g=>`<tr><td><strong>${String(g.p.name||'-')}</strong></td><td>${String(g.category||'-')}</td><td>${qty(g.line)} pcs</td><td>${money(g.lineValue)}</td><td>${qty(g.packed)} pcs</td><td><strong>${money(g.packedValue)}</strong></td><td>${qty(g.remaining)} pcs</td><td>${money(g.remainingValue)}</td></tr>`).join('')||`<tr><td colspan="8">${L('እስካሁን ወደ ስፌት የገባ መረጃ የለም።','No sewing or packing records yet.')}</td></tr>`;
+   }
+   const packRows=packing();
+   const packedQty=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity)),0);
+   const packedValue=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity))*priceFor(r,productFor(r)),0);
+   if($('sgcPackedTotal'))$('sgcPackedTotal').textContent=qty(packedQty)+' pcs';
+   if($('sgcPackedValueTotal'))$('sgcPackedValueTotal').textContent=money(packedValue);
+ }
+ function refresh(){try{renderPackedSummary();const rows=packing();const packedQty=rows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity)),0);const packedValue=rows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity))*priceFor(r,productFor(r)),0);['page-stock','page-products','page-sales','page-production'].forEach(id=>{const page=$(id);if(!page)return;page.querySelectorAll('.sgc-packed-qty').forEach(el=>el.textContent=qty(packedQty)+' pcs');page.querySelectorAll('.sgc-packed-value').forEach(el=>el.textContent=money(packedValue));page.querySelectorAll('.sgc-total-packed-qty').forEach(el=>el.textContent=qty(packedQty)+' pcs');page.querySelectorAll('.sgc-total-packed-value').forEach(el=>el.textContent=(String(window.currentLang||'am').toLowerCase()==='en'?'Total value: ':'ጠቅላላ ዋጋ፦ ')+money(packedValue));});}catch(e){console.warn('SGC final packed value update',e);}}
+ // Wrap renderers so their older calculations cannot leave stale line-in/completed values on screen.
+ ['sgcRenderPackingAndFinished','sgcRenderSewing','renderAllComponents'].forEach(name=>{
+   const old=window[name];if(typeof old!=='function'||old.__sgcAuthoritativePacked)return;
+   const wrapped=function(){const result=old.apply(this,arguments);setTimeout(refresh,0);return result;};wrapped.__sgcAuthoritativePacked=true;window[name]=wrapped;
+ });
+ const oldSave=window.saveSystemState;if(typeof oldSave==='function'&&!oldSave.__sgcAuthoritativePacked){const wrapped=function(){const result=oldSave.apply(this,arguments);setTimeout(refresh,0);return result;};wrapped.__sgcAuthoritativePacked=true;window.saveSystemState=wrapped;}
+ const oldPrint=window.printServiceReport;
+ window.printServiceReport=function(pageId){
+   const source=$(pageId);if(!source){if(typeof oldPrint==='function')return oldPrint.apply(this,arguments);return;}
+   refresh();
+   const clone=source.cloneNode(true),src=source.querySelectorAll('input,select,textarea'),dst=clone.querySelectorAll('input,select,textarea');
+   src.forEach((el,i)=>{const d=dst[i];if(!d)return;if(el.tagName==='SELECT'){d.value=el.value;[...d.options].forEach((o,j)=>{if(el.options[j]?.selected)o.setAttribute('selected','selected');else o.removeAttribute('selected');});}else if(el.type==='checkbox'||el.type==='radio'){d.checked=el.checked;if(el.checked)d.setAttribute('checked','checked');else d.removeAttribute('checked');}else{d.value=el.value;d.setAttribute('value',el.value||'');}});
+   // Remove controls only; retain all report text and data from every module/page.
+   clone.querySelectorAll('.no-print,button,.btn,.toolbar,.modal,.modal-backdrop,.sgc-screen-brand-header,.sgc-page-print-action').forEach(x=>x.remove());
+   clone.querySelectorAll('a').forEach(x=>{x.removeAttribute('href');x.removeAttribute('target');});
+   const title=(source.querySelector('h1,h2,h3')?.textContent||'Garment Report').trim().replace(/[<>]/g,'');
+   const brand='<header class="sgc-print-brand-header"><strong>SMART GARMENT CONTROL SYSTEM</strong><span>GARMENT MANAGEMENT · PRODUCTION · SALES · STOCK</span><em>LAUNCHED BY CLICKPAY DIGITAL</em></header>';
+   const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');
+   const css=`*{box-sizing:border-box!important}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#263442!important;font-family:Arial,sans-serif!important}body{padding:10mm!important}#printRoot{width:100%;background:#fff!important;color:#263442!important}#printRoot *{color:#263442!important;text-shadow:none!important;box-shadow:none!important;background-image:none!important;visibility:visible!important;opacity:1!important}#printRoot .sgc-print-brand-header{display:flex!important;align-items:center;justify-content:space-between;gap:12px;background:#24445f!important;color:#fff!important;padding:14px 18px!important;border-radius:8px!important;margin-bottom:16px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}#printRoot .sgc-print-brand-header *{color:#fff!important;background:transparent!important}#printRoot .panel,#printRoot .card,#printRoot .stat,#printRoot .sgc-flow-card,#printRoot .sgc-flow-kpi,#printRoot .sgc-pro-kpi,#printRoot .sgc-finance-kpi,#printRoot .sgc-summary-item,#printRoot .sgc-dash-kpi,#printRoot .sgc-dashboard-wide,#printRoot .sgc-result-box,#printRoot .result-box,#printRoot #sgcCutRemainingPanel{background:#f1f5f9!important;background-color:#f1f5f9!important;color:#263442!important;border:1px solid #cbd5e1!important;border-radius:8px!important}#printRoot .notice,#printRoot .sgc-dash-note{background:#e8f3ed!important;color:#24543b!important;border:1px solid #b9d8c5!important}#printRoot h1,#printRoot h2,#printRoot h3,#printRoot h4,#printRoot p,#printRoot small,#printRoot label,#printRoot td,#printRoot th,#printRoot span,#printRoot strong,#printRoot b,#printRoot li{color:#263442!important}#printRoot small,#printRoot .muted,#printRoot em{color:#526273!important}#printRoot table{width:100%!important;min-width:0!important;border-collapse:collapse!important;background:#fff!important}#printRoot th,#printRoot td{border:1px solid #b8c4d0!important;padding:6px!important;font-size:9pt!important;white-space:normal!important}#printRoot th{background:#e2eaf2!important;color:#1e293b!important}#printRoot td{background:#fff!important;color:#263442!important}#printRoot .page{display:block!important;visibility:visible!important;opacity:1!important}#printRoot .no-print,#printRoot button,#printRoot .btn{display:none!important}@page{size:auto;margin:10mm}@media print{html,body{background:#fff!important;color:#263442!important}.panel,.card,.stat,.sgc-flow-card,.sgc-flow-kpi,.sgc-pro-kpi,.sgc-finance-kpi,.sgc-summary-item,.sgc-dash-kpi{break-inside:avoid;background:#f1f5f9!important;color:#263442!important}}`;
+   const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot">'+brand+'<h1>'+title+'</h1>'+clone.outerHTML+'</main></body></html>';
+   const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል። ፖፕ-አፕ ፍቃድ ይፍቀዱ።','Print window blocked. Allow pop-ups.'));return;}
+   w.document.open();w.document.write(html);w.document.close();w.onload=()=>setTimeout(()=>{try{w.focus();w.print();}catch(e){console.error(e);}},350);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,400));else setTimeout(refresh,400);
+ window.sgcRefreshPackedValues=refresh;
+})();
+</script>
+
