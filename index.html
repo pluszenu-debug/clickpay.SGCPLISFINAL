@@ -3132,6 +3132,7 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{addStyles()
   };
   window.exportCuttingCSV=function(){const rows=[['Date','Fabric','Product','Category','Layers','QuantityPerLayer','TotalQuantity','TotalKg','PiecesPerKg','UnitCostKg','FabricCost','Notes'],...(appState.cutting||[]).map(c=>[c.date,c.fabricName,c.productName,c.category,c.layers,c.qtyPerLayer,c.totalQty,c.totalKg,(num(c.totalKg)?num(c.totalQty)/num(c.totalKg):0),c.unitCostKg,c.materialCost,c.notes])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`ClickPaye_Cutting_${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);};
   // Linked cutting batches must be edited or deleted through Cutting Control to prevent double stock movements.
+ 
   const oldOpenProduction=window.openProductionModal;
   window.openProductionModal=function(id=null){if(id){const p=(appState.production||[]).find(x=>x.id===id);if(p?.sourceCuttingId){showToast(t('ይህ ምርት ከቆረጣ ጋር የተያያዘ ነው። ለማስተካከል የቆረጣ ክትትል ፔጅን ይጠቀሙ።','This production batch is linked to cutting. Edit it from Cutting Control to keep stock synchronized.'));switchPage('cutting');openCuttingModal(p.sourceCuttingId);return;}}return oldOpenProduction.apply(this,arguments);};
   const oldDeleteProduction=window.deleteProduction;
@@ -3205,8 +3206,7 @@ window.sgcProductionProductChanged=function(){const p=(appState.products||[]).fi
 window.sgcProductionPrices=function(){const st=(appState.stock||[]).find(x=>x.id===$('sgcProdStock')?.value),p=(appState.products||[]).find(x=>x.id===$('sgcProdProduct')?.value);if($('sgcProdKgCost'))$('sgcProdKgCost').value=st?n(st.unitCostKg).toFixed(2):'0.00';if($('sgcProdUnitPrice'))$('sgcProdUnitPrice').value=p?n(p.unitPrice).toFixed(2):'0.00';const kg=n($('sgcProdKg')?.value),qty=n($('sgcProdQty')?.value),extra=n($('sgcProdExtra')?.value),cost=kg*n(st?.unitCostKg)+extra,rev=qty*n(p?.unitPrice);if($('sgcProdCalc'))$('sgcProdCalc').innerHTML=`${T('የጨርቅ ወጪ','Fabric cost')}: <b>${cost.toFixed(2)} ETB</b> · ${T('የገቢ ግምት','Estimated revenue')}: <b>${rev.toFixed(2)} ETB</b> · ${T('የትርፍ ግምት','Estimated profit')}: <b>${(rev-cost).toFixed(2)} ETB</b>`;};
 window.sgcSaveProduction=function(e){e.preventDefault();const st=(appState.stock||[]).find(x=>x.id===$('sgcProdStock').value),p=(appState.products||[]).find(x=>x.id===$('sgcProdProduct').value),kg=n($('sgcProdKg').value),qty=Math.floor(n($('sgcProdQty').value)),extra=n($('sgcProdExtra').value);if(!st||!p||qty<1||kg<=0||n(st.qtyKg)<kg){showToast(T('የስቶክ መጠንን እና የፎርሙን መረጃ ያረጋግጡ።','Check stock availability and all required fields.'));return;}st.qtyKg=n(st.qtyKg)-kg;const totalCost=kg*n(st.unitCostKg)+extra,expRevenue=qty*n(p.unitPrice),rec={id:'prod_'+Date.now(),date:$('sgcProdDate').value,batchName:$('sgcProdBatch').value.trim(),productName:p.name,productId:p.id,quantity:qty,usedStockKg:kg,stockId:st.id,fabricName:st.name,unitCostKg:n(st.unitCostKg),unitPrice:n(p.unitPrice),totalCost,expRevenue,expProfit:expRevenue-totalCost,productionMode:'manual'};appState.production.push(rec);saveSystemState();closeAppModal();if(typeof renderProductionTable==='function')renderProductionTable();showToast(T('ፕሮዳክሽን በትክክለኛ የጨርቅ እና የምርት ዋጋ ተመዝግቧል።','Production saved using the selected fabric cost and product selling price.'));};
 // Production mode setting is explicit and persists with business data.
-function ensureModePanel(){const page=$('page-production');if(!page||$('sgcModePanel'))return;const p=document.createElement('div');p.id='sgcModePanel';p.className='sgc-pro-panel';p.innerHTML=`<div class="section-head"><div><h3>⚙️ ${T('የፕሮዳክሽን ምዝገባ ሞድ','Production registration mode')}</h3><p>${T('Auto: ከቆረጣ መረጃ በራስ-ሰር፤ Manual: በእጅ፤ Both: ሁለቱም።','Auto: cutting records sync automatically. Manual: enter production yourself. Both: allow both methods.')}</p></div></div><div class="form-grid"><div class="field"><label
->${T('የምዝገባ ሁኔታ','Registration mode')}</label><select id="sgcProdMode"><option value="auto">Auto</option><option value="manual">Manual</option><option value="both">Both / ሁለቱም</option></select></div><div class="field"><label>${T('የቀን ታርጌት (ፍሬ)','Daily production target (pcs)')}</label><input type="number" min="0" step="any" id="sgcDailyTarget" value="${n(appState.settings.dailyTarget)||1000}"></div><div class="field"><button class="btn primary" type="button" onclick="sgcSaveProductionSettings()">💾 ${T('ሴቭ ሴቲንግ','Save settings')}</button></div></div><div id="sgcDailyTargetStatus"></div>`;const head=page.querySelector('.section-head');head?.insertAdjacentElement('afterend',p);$('sgcProdMode').value=appState.settings.productionMode||'both';renderTargetStatus();}
+function ensureModePanel(){const page=$('page-production');if(!page||$('sgcModePanel'))return;const p=document.createElement('div');p.id='sgcModePanel';p.className='sgc-pro-panel';p.innerHTML=`<div class="section-head"><div><h3>⚙️ ${T('የፕሮዳክሽን ምዝገባ ሞድ','Production registration mode')}</h3><p>${T('Auto: ከቆረጣ መረጃ በራስ-ሰር፤ Manual: በእጅ፤ Both: ሁለቱም።','Auto: cutting records sync automatically. Manual: enter production yourself. Both: allow both methods.')}</p></div></div><div class="form-grid"><div class="field"><label>${T('የምዝገባ ሁኔታ','Registration mode')}</label><select id="sgcProdMode"><option value="auto">Auto</option><option value="manual">Manual</option><option value="both">Both / ሁለቱም</option></select></div><div class="field"><label>${T('የቀን ታርጌት (ፍሬ)','Daily production target (pcs)')}</label><input type="number" min="0" step="any" id="sgcDailyTarget" value="${n(appState.settings.dailyTarget)||1000}"></div><div class="field"><button class="btn primary" type="button" onclick="sgcSaveProductionSettings()">💾 ${T('ሴቭ ሴቲንግ','Save settings')}</button></div></div><div id="sgcDailyTargetStatus"></div>`;const head=page.querySelector('.section-head');head?.insertAdjacentElement('afterend',p);$('sgcProdMode').value=appState.settings.productionMode||'both';renderTargetStatus();}
 window.sgcSaveProductionSettings=function(){appState.settings.productionMode=$('sgcProdMode').value;appState.settings.dailyTarget=Math.max(0,n($('sgcDailyTarget').value));saveSystemState();renderTargetStatus();showToast(T('የፕሮዳክሽን ሴቲንግ ተቀምጧል።','Production settings saved.'));};
 function renderTargetStatus(){const el=$('sgcDailyTargetStatus');if(!el)return;const date=today(),actual=(appState.production||[]).filter(p=>String(p.date||'').slice(0,10)===date).reduce((s,p)=>s+n(p.quantity),0),target=n(appState.settings.dailyTarget)||1000,pct=target?actual/target*100:0,hit=pct>=100;el.innerHTML=`<div class="sgc-pro-panel ${hit?'':'sgc-red'}"><strong>${hit?'🟢':'🔴'} ${T('የዛሬ ታርጌት አፈፃፀም','Today’s target performance')}: ${Math.min(100,pct).toFixed(1)}%</strong><div class="sgc-targetbar"><span style="width:${Math.min(100,pct)}%;${hit?'':'background:#d72d3b'}"></span></div><p>${T('ታርጌት','Target')}: ${target.toLocaleString()} pcs · ${T('የተመዘገበ ምርት','Recorded production')}: ${actual.toLocaleString()} pcs</p>${hit?'':`<b class="sgc-blink">${T('የቀን ታርጌት አልተሳካም። የምርት እቅድን ይከልሱ።','Daily target not yet achieved. Review the production plan.')}</b>`}</div>`;}
 // Cutting behavior respects the chosen mode; in manual mode only cutting/stock are recorded.
@@ -3222,7 +3222,6 @@ window.sgcExportSewing=function(){const rows=[['Date','Product','Category','Line
 // Correct total consumption terminology and calculation stays total fabric kg / total quantity.
 function fixConsumptionLabel(){document.querySelectorAll('#page-cutting th,#page-cutting small,#page-cutting label').forEach(el=>{if(/ኮንሰምፕሽን\/ፍሬ|የአንድ ፍሬ ኮንሰምፕሽን|Consumption per piece|Kg\/piece/i.test(el.textContent))el.textContent=T('አጠቃላይ ኮንሰምፕሽን (ኪሎ/ፍሬ)','Consumption (kg per piece)');});}
 // Print controls on all app service pages, and make light-mode form/table text readable.
- 
 function injectPrintButtons(){document.querySelectorAll('#businessApp .page').forEach(page=>{if(page.id==='page-dashboard'||page.id==='page-sewing'||page.id==='page-cutting')return;const head=page.querySelector('.section-head');if(head&&!head.querySelector('.sgc-print-all')){const b=document.createElement('button');b.className='btn sgc-print-all no-print';b.textContent='🖨️ Print / Report';b.onclick=()=>printServiceReport(page.id);head.appendChild(b);}});}
 function ensureAdBoard(){const ticker=$('tickerInfoBox');if(ticker){ticker.style.color='#f5f3ed';ticker.style.background='linear-gradient(120deg,#17202c,#30291e)';ticker.style.padding='12px 14px';ticker.style.border='1px solid #9e824f';ticker.style.borderRadius='12px';const parent=ticker.parentElement;if(parent&&!$('sgcAdBoard')){const ad=document.createElement('div');ad.id='sgcAdBoard';ad.className='sgc-adboard';ad.innerHTML=`<strong>ALTA GROUP · DIGITAL BUSINESS SERVICES</strong><br>${T('ለጋርመንት የሚያስፈልጉ የሰራተኛ ደመወዝ፣ የቆረጣ ኮንሰምፕሽን፣ የስቶክ፣ የምርት፣ የሽያጭ፣ የወጪ፣ የትርፍ እና ሌሎች የExcel ፎርሞችን ለስልክ እና ለኮምፒውተር እናዘጋጃለን። ዲጂታል ሜትር/ጨርቅ ኮንሰምፕሽን ስሌት አገልግሎትም አለ።','Garment Excel forms for payroll, cutting consumption, stock, production, sales, expenses and profit reporting are available for mobile and desktop. Digital fabric-meter and consumption calculators are also available.') }<br><strong>${T('ለመረጃ እና ትዕዛዝ','Contact')}:</strong> 0970125534 / 0988375754</div>`;parent.insertAdjacentElement('afterend',ad);}}}
 function ensureHelpAndChannel(){if(!$('sgcHelpFloat')){const b=document.createElement('button');b.id='sgcHelpFloat';b.className='sgc-help-float sgc-blink';b.textContent=T('❔ ለእርዳታ','❔ Help');b.onclick=()=>{const msg=encodeURIComponent('Hello, I need help with Smart Garment Control.');window.open('https://t.me/ZEROPLUSFOR?text='+msg,'_blank');};document.body.appendChild(b);}if(!$('sgcChannelLink')){const a=document.createElement('a');a.id='sgcChannelLink';a.href='https://t.me/SGCPLUS';a.target='_blank';a.rel='noopener';a.textContent=T('📣 SGC ቻናል','📣 SGC Channel');a.style.cssText='position:fixed;left:12px;bottom:12px;z-index:999;background:#1d8acb;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:800;box-shadow:0 4px 16px #0003';document.body.appendChild(a);}}
@@ -7645,3 +7644,92 @@ window.sgcRefreshRequestedFixes=refresh;
  window.sgcTargetedCorrectionsRefresh=refreshAll;
 })();
 </script>
+
+<!-- SGC FINAL FIX: packed figures come ONLY from actual packing records; print is always light. -->
+<script id="sgc-final-packed-value-and-print-fix">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const state=()=>window.appState||{};
+ const arr=x=>Array.isArray(x)?x:[];
+ const num=x=>{const v=Number(x);return Number.isFinite(v)?v:0;};
+ const products=()=>arr(state().products);
+ const sewing=()=>arr(state().sewing);
+ // Old automatically seeded records copied sewing.completed, which could equal line-in.
+ // Ignore those legacy seed rows: only an explicit packing entry counts as packed.
+ const packing=()=>arr(state().packingRecords).filter(x=>x&&!x.seed);
+ const L=(am,en)=>String(window.currentLang||'am').toLowerCase()==='en'?en:am;
+ const fmt=x=>num(x).toLocaleString(undefined,{maximumFractionDigits:2});
+ const money=x=>num(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const productFor=r=>products().find(p=>String(p.id)===String(r.productId))||products().find(p=>String(p.name||'')===String(r.productName||''));
+ const priceFor=r=>Math.max(0,num(r.unitPrice)||num(productFor(r)?.unitPrice));
+ const packsForSew=r=>packing().filter(x=>String(x.sewingId||'')===String(r.id||''));
+ const packedForSew=r=>Math.min(Math.max(0,num(r.lineIn)),packsForSew(r).reduce((a,x)=>a+Math.max(0,num(x.qty??x.quantity)),0));
+ const packedValueForSew=r=>packsForSew(r).reduce((a,x)=>a+Math.max(0,num(x.qty??x.quantity))*Math.max(0,num(x.unitPrice)||priceFor(r)),0);
+
+ function renderSewing(){
+  const page=$('page-sewing'); if(!page)return;
+  const date=$('sgcSewDate')?.value||'';
+  const rows=sewing().filter(r=>!date||String(r.date||'').slice(0,10)===date);
+  const view=rows.map(r=>{const price=priceFor(r),line=Math.max(0,num(r.lineIn)),packed=packedForSew(r),remaining=Math.max(0,line-packed);return {r,price,line,packed,remaining,lineValue:line*price,packedValue:packedValueForSew(r),remainingValue:remaining*price};});
+  const sum=k=>view.reduce((a,x)=>a+x[k],0);
+  const cards=[
+   [L('ወደ መስመር የገባ ብዛት','Quantity Entered into Line'),fmt(sum('line'))+' pcs'],
+   [L('ወደ መስመር የገባ ዋጋ','Value Entered into Line'),money(sum('lineValue'))],
+   [L('የታሸገ ብዛት','Packed Quantity'),fmt(sum('packed'))+' pcs'],
+   [L('የታሸገ ዋጋ','Packed Value'),money(sum('packedValue'))],
+   [L('ቀሪ ስፌት ላይ ያለ ብዛት','Remaining in Sewing'),fmt(sum('remaining'))+' pcs'],
+   [L('ቀሪ ስፌት ላይ ያለ ዋጋ','Remaining Sewing Value'),money(sum('remainingValue'))]
+  ];
+  const k=$('sgcSewKPIs');if(k)k.innerHTML=cards.map(([a,b])=>`<div class="sgc-pro-kpi sgc-finance-kpi"><small>${a}</small><strong>${b}</strong></div>`).join('');
+  const body=$('sgcSewBody');if(body){const h=body.closest('table')?.querySelector('thead tr');if(h)h.innerHTML=[L('ቀን እና ሰዓት','Date & Time'),L('የምርት ስም','Product'),L('ወደ መስመር የገባ ብዛት','Line-in Quantity'),L('ወደ መስመር የገባ ዋጋ','Line-in Value'),L('የታሸገ ብዛት','Packed Quantity'),L('የታሸገ ዋጋ','Packed Value'),L('ተግባር','Actions')].map(x=>`<th>${x}</th>`).join('');body.innerHTML=view.map(({r,line,packed,lineValue,packedValue})=>`<tr><td>${esc(r.date||date)} ${esc(r.time||'')}</td><td>${esc(r.productName||productFor(r)?.name||'-')}</td><td>${fmt(line)} pcs</td><td>${money(lineValue)}</td><td>${fmt(packed)} pcs</td><td>${money(packedValue)}</td><td class="no-print"><button class="btn sm" onclick="sgcOpenSewingModal('${esc(r.id)}')">${L('አስተካክል','Edit')}</button> <button class="btn sm danger" onclick="sgcDeleteSewing('${esc(r.id)}')">${L('ሰርዝ','Delete')}</button></td></tr>`).join('')||`<tr><td colspan="7">${L('ለዚህ ቀን መረጃ የለም።','No sewing entries for this date.')}</td></tr>`;}
+ }
+ function renderPacking(){
+  const body=$('sgcPackingSummaryBody');if(!body)return;
+  const grouped=products().map(p=>{
+   const rows=sewing().filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
+   const packs=packing().filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
+   const line=rows.reduce((a,r)=>a+Math.max(0,num(r.lineIn)),0);
+   const packed=packs.reduce((a,r)=>a+Math.max(0,num(r.qty??r.quantity)),0);
+   const lineValue=rows.reduce((a,r)=>a+Math.max(0,num(r.lineIn))*priceFor(r),0);
+   const packedValue=packs.reduce((a,r)=>a+Math.max(0,num(r.qty??r.quantity))*Math.max(0,num(r.unitPrice)||num(p.unitPrice)),0);
+   // Calculate outstanding value per sewing entry, allocating actual packing records to their linked entry.
+   const remainingValue=rows.reduce((a,r)=>a+Math.max(0,num(r.lineIn)-packsForSew(r).reduce((z,x)=>z+Math.max(0,num(x.qty??x.quantity)),0))*priceFor(r),0);
+   return {p,rows,line,packed,lineValue,packedValue,remaining:Math.max(0,line-packed),remainingValue,category:rows.find(r=>r.category)?.category||p.category||'-'};
+  }).filter(x=>x.line>0||x.packed>0);
+  const table=body.closest('table'),head=table?.querySelector('thead tr');
+  if(head)head.innerHTML=[L('የምርት ስም','Product Name'),L('ካታጎሪ','Category'),L('ወደ ስፌት የገባ','Entered into Sewing'),L('የገባ ዋጋ','Line-in Value'),L('የታሸገ ብዛት','Packed Quantity'),L('የታሸገ ዋጋ','Packed Value'),L('ቀሪ ስፌት ላይ ያለ','Remaining in Sewing'),L('ቀሪ ስፌት ላይ ያለ ዋጋ','Remaining Sewing Value')].map(x=>`<th>${x}</th>`).join('');
+  body.innerHTML=grouped.map(x=>`<tr><td><strong>${esc(x.p.name)}</strong></td><td>${esc(x.category)}</td><td>${fmt(x.line)} pcs</td><td>${money(x.lineValue)}</td><td>${fmt(x.packed)} pcs</td><td><strong>${money(x.packedValue)}</strong></td><td>${fmt(x.remaining)} pcs</td><td>${money(x.remainingValue)}</td></tr>`).join('')||`<tr><td colspan="8">${L('እስካሁን ወደ ስፌት የገባ መረጃ የለም።','No sewing entries yet.')}</td></tr>`;
+  const totalLine=grouped.reduce((a,x)=>a+x.line,0),totalLineValue=grouped.reduce((a,x)=>a+x.lineValue,0),totalPacked=grouped.reduce((a,x)=>a+x.packed,0);
+  if($('sgcLineInTotal'))$('sgcLineInTotal').textContent=fmt(totalLine)+' pcs';
+  if($('sgcLineInValue'))$('sgcLineInValue').textContent=money(totalLineValue);
+  if($('sgcPackedTotal'))$('sgcPackedTotal').textContent=fmt(totalPacked)+' pcs';
+ }
+ const oldSew=window.sgcRenderSewing;window.sgcRenderSewing=function(){const r=typeof oldSew==='function'?oldSew.apply(this,arguments):undefined;try{renderSewing();}catch(e){console.error('SGC packed sewing render',e);}return r;};
+ const oldPacking=window.sgcRenderPackingAndFinished;window.sgcRenderPackingAndFinished=function(){const r=typeof oldPacking==='function'?oldPacking.apply(this,arguments):undefined;try{renderPacking();}catch(e){console.error('SGC packed summary render',e);}return r;};
+
+ // Print clone always uses a white page, dark readable text, and color only on the brand header.
+ window.printServiceReport=function(pageId){
+  const source=$(pageId);if(!source){alert(L('የተመረጠው ገጽ አልተገኘም።','Selected page was not found.'));return;}
+  try{if(pageId==='page-sewing')renderSewing();if(pageId==='page-packing')renderPacking();}catch(e){}
+  const clone=source.cloneNode(true),src=source.querySelectorAll('input,select,textarea'),dst=clone.querySelectorAll('input,select,textarea');
+  src.forEach((el,i)=>{const d=dst[i];if(!d)return;if(el.tagName==='SELECT'){d.value=el.value;[...d.options].forEach((o,j)=>{if(el.options[j]?.selected)o.setAttribute('selected','selected');else o.removeAttribute('selected');});}else if(el.type==='checkbox'||el.type==='radio'){d.checked=el.checked;if(el.checked)d.setAttribute('checked','checked');else d.removeAttribute('checked');}else{d.value=el.value;if(el.type==='date'||el.type==='datetime-local')d.setAttribute('value',el.value||'');}});
+  clone.querySelectorAll('.no-print,button,.btn,.toolbar,.modal,.modal-backdrop,.sgc-screen-brand-header,.sgc-page-print-action').forEach(x=>x.remove());
+  clone.querySelectorAll('a').forEach(x=>{x.removeAttribute('href');x.removeAttribute('target');});
+  const title=source.querySelector('h1,h2,h3')?.textContent?.trim()||'Garment Report';
+  const brand='<header class="sgc-print-brand-header"><strong>SMART GARMENT CONTROL SYSTEM</strong><span>GARMENT MANAGEMENT · PRODUCTION · SALES · STOCK</span><em>LAUNCHED BY CLICKPAY DIGITAL</em></header>';
+  const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');
+  const css=`*{box-sizing:border-box!important}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#263442!important;font-family:Arial,sans-serif!important}body{padding:10mm!important}#printRoot{width:100%;background:#fff!important;color:#263442!important}#printRoot *{color:#263442!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;-webkit-print-color-adjust:economy!important;print-color-adjust:economy!important}#printRoot .sgc-print-brand-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#243d55!important;background-image:linear-gradient(120deg,#243d55,#365875)!important;color:#fff!important;padding:14px 18px!important;border-radius:8px!important;margin-bottom:16px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}#printRoot .sgc-print-brand-header *{color:#fff!important;background:transparent!important}#printRoot h1,#printRoot h2,#printRoot h3,#printRoot p,#printRoot small,#printRoot label,#printRoot td,#printRoot th{color:#263442!important}#printRoot .panel,#printRoot .card,#printRoot .stat,#printRoot .sgc-summary-item,#printRoot .sgc-pro-kpi,#printRoot .sgc-flow-kpi{background:#fff!important;border:1px solid #cbd3dc!important}#printRoot table{width:100%!important;min-width:0!important;border-collapse:collapse!important;background:#fff!important}#printRoot th,#printRoot td{border:1px solid #aeb9c5!important;padding:6px!important;font-size:9pt!important;color:#263442!important;background:#fff!important;white-space:normal!important}#printRoot th{background:#eaf0f5!important}#printRoot .muted,#printRoot small{color:#536273!important}@page{size:auto;margin:10mm}`;
+  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot">'+brand+'<h1>'+esc(title)+'</h1>'+clone.outerHTML+'</main></body></html>';
+  const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል። ፖፕ-አፕ ፍቃድ ይፍቀዱ።','Print window blocked. Allow pop-ups.'));return;}w.document.open();w.document.write(html);w.document.close();w.onload=()=>setTimeout(()=>{try{w.focus();w.print();}catch(e){console.error(e);}},350);
+ };
+ function refresh(){try{renderSewing();renderPacking();}catch(e){console.warn('SGC final packed/print refresh',e);}}
+ const prevSave=window.saveSystemState;if(typeof prevSave==='function'&&!prevSave.__sgcPackedFinal){const f=function(){const r=prevSave.apply(this,arguments);setTimeout(refresh,0);return r;};f.__sgcPackedFinal=true;window.saveSystemState=f;}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,350));else setTimeout(refresh,350);
+ window.sgcRefreshPackedValues=refresh;
+})();
+</script>
+
+</body>
+</html>
