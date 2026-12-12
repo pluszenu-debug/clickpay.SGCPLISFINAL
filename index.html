@@ -3012,7 +3012,6 @@ function openCPConfirm({title,text,label,phrase,button,hint,action}){ensureActio
 window.confirmDeleteAllBusinessData=function(){openCPConfirm({title:opT('የንግድ መረጃ ማጥፊያ','Delete business data'),text:opT('ይህ ሁሉንም የምርት፣ ሽያጭ፣ እስቶክ፣ ወጪ፣ ደንበኛ፣ አቅራቢ፣ ሰራተኛና ሌሎች የንግድ መዝገቦችን በቋሚነት ያጠፋል። ከመቀጠልዎ በፊት የExcel ባካፕ ያድርጉ።','This permanently clears business records including production, sales, stock, expenses, customers, suppliers and employees. Download an Excel backup before continuing.'),label:opT('ለማረጋገጥ DELETE ብለው ይጻፉ','Type DELETE to confirm'),phrase:'DELETE',button:opT('መረጃዎችን አጥፋ','Delete data'),hint:opT('ይህ እርምጃ መመለስ አይችልም።','This action cannot be undone.'),action:()=>{['stock','production','stockLogs','sales','expenses','products','orders','customers','suppliers','employees','walletLogs','accountantTasks'].forEach(k=>{if(Array.isArray(appState[k]))appState[k]=[];});saveSystemState();try{renderAllComponents();}catch(e){}if(typeof showToast==='function')showToast(opT('የንግድ መረጃዎች ተጠርገዋል።','Business records cleared.'));}});};
 window.forgetRegisteredPhoneAndReregister=function(){openCPConfirm({title:opT('የምዝገባ መረጃ ዳግም ማስጀመር','Reset registration details'),text:opT('ይህ የተመዘገበውን ስልክ እና አክቲቬሽን ሁኔታ ብቻ ያጠፋል። የንግድ መረጃዎ አይጠፋም።','This clears registration phone and activation status only. Business data remains.'),label:opT('ለማረጋገጥ RESET ብለው ይጻፉ','Type RESET to confirm'),phrase:'RESET',button:opT('ምዝገባን ዳግም ጀምር','Reset registration'),hint:opT('የምዝገባ ዳታ ብቻ ይቀየራል።','Only registration details will change.'),action:()=>{appState.profile=appState.profile||{};appState.profile.phone='';appState.subscription={plan:'',days:0,startTime:null,endTime:null,isActive:false};saveSystemState();['subscriberName','companyName','companyType','personalPhone','companyPhone','telegramUser','subscriberEmail','companyAddress','selectedPlan','paymentMethodSelect','paymentReference','activationCode'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});if(typeof currentRegistrationStep!=='undefined')currentRegistrationStep=1;if(typeof updateRegistrationStepUI==='function')updateRegistrationStepUI();const portal=document.getElementById('accessPortal'),app=document.getElementById('businessApp');if(portal)portal.style.display='block';if(app)app.classList.add('business-app-locked');const pp=document.getElementById('paymentStatus');if(pp)pp.textContent=opT('የምዝገባ መረጃ ተጠርጓል። አዲስ ምዝገባ ይጀምሩ።','Registration details cleared. Start a new registration.');if(typeof showToast==='function')showToast(opT('የምዝገባ መረጃ ተጠርጓል፤ የንግድ ዳታ ተጠብቋል።','Registration details cleared; business data preserved.'));window.scrollTo({top:0,behavior:'smooth'});}});};
 function enhanceSettingsBackup(){const settings=document.getElementById('page-settings');if(!settings)return;const pdf=settings.querySelector('[onclick*="exportDataPDF"]');if(pdf)pdf.style.display='none';const oldExcel=settings.querySelector('[onclick*="exportDataExcel"]');if(oldExcel){oldExcel.onclick=exportAllDataExcel;oldExcel.textContent='📊 '+opT('ሙሉ ዳታ ባካፕ በExcel አውርድ','Download full data backup in Excel');oldExcel.setAttribute('data-i18n','');}const dataPanel=oldExcel?.closest('.panel');if(dataPanel){const p=dataPanel.querySelector('p');if(p)p.textContent=opT('ሁሉም የንግድ መዝገቦች በአንድ Excel ፋይል ውስጥ በተለያዩ ሉሆች ይቀመጣሉ።','All business records are saved in one Excel workbook, organized into separate sheets.');}const reset=document.getElementById('cpReregisterPanel');if(reset){const b=reset.querySelector('button');if(b)b.textContent='🔐 '+opT('የምዝገባ መረጃ ዳግም አስጀምር','Reset registration details');}}
-
 function addStyles(){if(document.getElementById('cpExecStyles'))return;const s=document.createElement('style');s.id='cpExecStyles';s.textContent=`
 .cp-exec-trend{margin:18px 0;padding:clamp(14px,2vw,24px);overflow:hidden}.cp-exec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.cp-exec-head h2{font-size:clamp(18px,2.5vw,25px);margin:7px 0}.cp-exec-head p{font-size:12px;line-height:1.65;max-width:720px}.cp-exec-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.cp-exec-kpis>div{border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;background:var(--bg,rgba(120,120,120,.04));min-width:0}.cp-exec-kpis small{display:block;font-size:11px;color:var(--muted,#777);line-height:1.5}.cp-exec-kpis strong{display:block;font-size:clamp(14px,2vw,20px);margin-top:7px;overflow-wrap:anywhere;color:var(--text,#222)}.cp-exec-chart{margin-top:12px;padding:10px 2px}.cp-exec-legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:12px}.cp-exec-legend span{display:inline-flex;align-items:center;gap:6px}.cp-exec-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}.cp-exec-note{padding:12px 14px;border-radius:12px;background:rgba(35,160,112,.09);border:1px solid rgba(35,160,112,.2);margin:12px 0;font-size:12px;line-height:1.7;color:var(--text,#222)}
 .cp-confirm-overlay{display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,9,16,.68);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}.cp-confirm-overlay.show{display:flex}.cp-confirm-card{position:relative;width:min(100%,430px);border-radius:20px;padding:25px;background:var(--panel,#fff);color:var(--text,#202532);border:1px solid var(--line,#ddd);box-shadow:0 24px 80px rgba(0,0,0,.35)}.cp-confirm-close{position:absolute;right:13px;top:10px;border:0;background:transparent;color:var(--text,#222);font-size:26px}.cp-confirm-icon{font-size:28px}.cp-confirm-card h3{margin:10px 0;font-size:20px;color:var(--text,#222)}.cp-confirm-card p,.cp-confirm-card small{color:var(--muted,#777);font-size:12px;line-height:1.7}.cp-confirm-card label{display:block;font-size:12px;font-weight:800;margin:16px 0 7px;color:var(--text,#222)}.cp-confirm-card input{width:100%;padding:13px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--bg,#fff);color:var(--text,#222);font-size:16px}.cp-confirm-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin:15px 0}.cp-confirm-card small{display:block;min-height:18px}.cp-exec-trend select{background:var(--panel,#fff);color:var(--text,#222);border:1px solid var(--line,#ccc);border-radius:9px;padding:9px}.dark-theme .cp-exec-trend,.dark-theme .cp-confirm-card{color:var(--text,#f1f4f8)}.dark-theme .cp-exec-kpis strong,.dark-theme .cp-exec-note,.dark-theme .cp-confirm-card h3,.dark-theme .cp-confirm-card label{color:var(--text,#f1f4f8)}
@@ -3365,6 +3364,7 @@ window.sgcOpenSewingModal=function(id=''){
  <div class="field"><label>${tr('ሰዓት','Time')}</label><input type="time" id="sgcSTime" value="${esc(old?.time||new Date().toTimeString().slice(0,5))}" required></div>
  <div class="field"><label>${tr('የምርት ስም / የቆረጣ ስቶክ','Product / cut stock')}</label><select id="sgcSProduct" required>${productOptions(old?.productId||'')}</select></div>
  <div class="field"><label>${tr('ካታጎሪ','Category')}</label><input id="sgcSCategory" value="${esc(old?.category||'')}" required placeholder="${tr('ለምሳሌ ቲሸርት','e.g. T-shirt')}"></div>
+ 
  <div class="field full"><label>${tr('የመዝገብ አይነት','Entry type')}</label><select id="sgcSMode" onchange="sgcSewModeChanged()"><option value="new" ${!old?.completionOnly?'selected':''}>${tr('አዲስ ወደ መስመር ማስገባት','New line entry')}</option><option value="prior" ${old?.completionOnly?'selected':''}>${tr('ቀድሞ የገባ ስራ ማጠናቀቅ','Complete previously entered work')}</option></select></div>
  <div class="field" id="sgcSInWrap"><label>${tr('ወደ መስመር የገባ ብዛት','Quantity entering line')}</label><input type="number" min="1" step="any" id="sgcSIn" value="${old&&!old.completionOnly?N(old.lineIn):''}" placeholder="0"></div>
  <div class="field"><label>${tr('በዚህ መዝገብ የተጠናቀቀ ብዛት','Quantity finished in this entry')}</label><input type="number" min="0" step="any" id="sgcSComplete" value="${N(old?.completed)}" required></div>
@@ -3721,7 +3721,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if($('sgcProductStockNote'))$('sgcProductStockNote').innerHTML=made===0&&sold===0?am('ማብራሪያ፦ ምርት እና ሽያጭ ሲመዘገቡ ብዛቱና ዋጋው በራስ-ሰር ይሰላል።','Explanation: quantity and value calculate automatically after production and sales entries.'):am(`ማብራሪያ፦ በመዝገብ ላይ ${made.toLocaleString()} ፍሬ ተመርቷል፣ ${sold.toLocaleString()} ፍሬ ተሽጧል፣ የሚቀረው ብዛት ${unsold.toLocaleString()} ፍሬ እና ግምታዊ ዋጋ ${money(unsoldVal)} ነው። ይህ በመዝገቦቹ ላይ የተመሠረተ ግምት ነው፤ አካላዊ ስቶክን ያረጋግጡ።`,`Explanation: records show ${made.toLocaleString()} produced and ${sold.toLocaleString()} sold, with ${unsold.toLocaleString()} pieces and estimated value ${money(unsoldVal)} remaining. This is record-based; verify physical stock.`);
  const totalKg=stock.reduce((a,x)=>a+num(x.qtyKg??x.qty??x.kg),0),stockValue=stock.reduce((a,x)=>a+num(x.qtyKg??x.qty??x.kg)*num(x.unitCostKg??x.costPerKg??x.unitCost),0);const usedKg=production.reduce((a,x)=>a+num(x.fabricKg??x.usedKg??x.consumedKg??x.fabricUsedKg??x.totalFabricKg),0);const lows=stock.filter(x=>num(x.qtyKg??x.qty??x.kg)<=num(x.minAlertKg??x.minAlert??x.minQty??5));
  if($('sgcFabricKpis'))$('sgcFabricKpis').innerHTML=[[am('ጠቅላላ ያለ ጨርቅ','Total fabric available'),totalKg.toLocaleString(undefined,{maximumFractionDigits:2})+' kg',money(stockValue)+' '+am('የስቶክ ዋጋ','stock value')],[am('ለምርት የተጠቀመ ኪሎ (በመዝገብ)','Recorded fabric used'),usedKg.toLocaleString(undefined,{maximumFractionDigits:2})+' kg',am('የሚታወቁ የኪሎ መስኮች ብቻ','only recorded kg fields')],[am('ዝቅተኛ እስቶክ አላርም','Low-stock alerts'),lows.length+' '+am('የጨርቅ አይነት','fabric item(s)'),am('የተወሰነ የአላርም መጠን','configured thresholds')]].map(x=>`<div class="sgc-dash-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><em>${x[2]}</em></div>`).join('');if($('sgcFabricRows'))$('sgcFabricRows').innerHTML=stock.map(x=>{const q=num(x.qtyKg??x.qty??x.kg),unit=num(x.unitCostKg??x.costPerKg??x.unitCost),min=num(x.minAlertKg??x.minAlert??x.minQty??5),low=q<=min;return `<tr><td><b>${esc(x.name||x.fabricName||'—')}</b></td><td style="color:${low?'#d92332':'#168653'};font-weight:900">${q.toLocaleString(undefined,{maximumFractionDigits:2})} kg</td><td>${money(unit)}</td><td>${money(q*unit)}</td><td>${min} kg</td><td><span style="font-weight:900;color:${low?'#d92332':'#168653'}">${low?'🔴 '+am('ዝቅተኛ ነው','LOW STOCK'):'🟢 '+am('ደህና ነው','OK')}</span></td></tr>`;}).join('')||`<tr><td colspan="6">${am('ጨርቅ ሲመዘገብ እዚህ ይታያል።','Fabric records will appear here.')}</td></tr>`;
- if($('sgcFabricStockNote'))$('sgcFabricStockNote').className='sgc-dash-note'+(lows.length?' warn':'');if($('sgcFabricStockNote'))$('sgcFabricStockNote').innerHTML=lows.length?`🔴 ${am('የሚከተሉት ጨርቆች ከአላርም መጠናቸው በታች ወይም እኩል ናቸው፦','These fabrics are at or below their alert thresholds:')} <b>${lows.map(x=>esc(x.name||x.fabricName||'—')+' ('+num(x.qtyKg??x.qty??x.kg)+' kg)').join(', ')}</b>. ${am('በተመሳሳይ የጨርቅ ስም እስቶክ ሲጨመር ሁኔታው በራስ-ሰር ይዘምናል።','Adding stock under the same item updates the alert automatically.')}`:am('ማብራሪያ፦ የጨርቅ ኪሎ ከተዘጋጀው የአላርም መጠን በታች ሲወርድ ቀይ ማስጠንቀቂያ ይታያል። መጠኑ ከፍ ሲል አላርሙ በራሱ ይጠፋል።','Explanation: a red alert appears when fabric stock falls to or below its threshold and clears automatically when stock rises above it.');
+ if($('sgcFabricStockNote'))$('sgcFabricStockNote').className='sgc-dash-note'+(lows.length?' warn':'');if($('sgcFabricStockNote'))$('sgcFabricStockNote').innerHTML=lows.length?`🔴 ${am('የሚከተሉት ጨርቆች ከአላርም መጠናቸው በታች ናቸው፦','These fabrics are at or below their alert thresholds:')} <b>${lows.map(x=>esc(x.name||x.fabricName||'—')+' ('+num(x.qtyKg??x.qty??x.kg)+' kg)').join(', ')}</b>. ${am('በተመሳሳይ የጨርቅ ስም እስቶክ ሲጨመር ሁኔታው በራስ-ሰር ይዘምናል።','Adding stock under the same item updates the alert automatically.')}`:am('ማብራሪያ፦ የጨርቅ ኪሎ ከተዘጋጀው የአላርም መጠን በታች ሲወርድ ቀይ ማስጠንቀቂያ ይታያል። መጠኑ ከፍ ሲል አላርሙ በራሱ ይጠፋል።','Explanation: a red alert appears when fabric stock falls to or below its threshold and clears automatically when stock rises above it.');
  const _today=new Date(),today=_today.getFullYear()+'-'+String(_today.getMonth()+1).padStart(2,'0')+'-'+String(_today.getDate()).padStart(2,'0'),todayMade=production.filter(x=>String(x.date||'').slice(0,10)===today).reduce((a,x)=>a+num(x.quantity??x.qty??x.produced??x.pieces),0),target=num(s.settings?.dailyTarget)||1000;const lineIn=sewing.reduce((a,x)=>a+num(x.lineIn),0),completed=sewing.reduce((a,x)=>a+num(x.completed),0),remaining=products.reduce((a,p)=>a+Math.max(0,num(p.cutStockQty)+((sewing.filter(x=>x.productId===p.id).reduce((z,x)=>z+num(x.lineIn)-num(x.completed),0)))),0),lineValue=sewing.reduce((a,x)=>a+num(x.completedValue),0);if($('sgcLineKpis'))$('sgcLineKpis').innerHTML=[[am('ወደ መስመር የገባ','Line input'),lineIn.toLocaleString()+' pcs',am('በመዝገብ የገባ ጠቅላላ','recorded total')],[am('ታሽጎ የወጣ / ተጠናቀቀ','Completed'),completed.toLocaleString()+' pcs',money(lineValue)+' '+am('የተጠናቀቀ ዋጋ','completed value')],[am('በመስመር ላይ የቀረ','Work remaining'),Math.max(0,lineIn-completed).toLocaleString()+' pcs',am('የገባ − የተጠናቀቀ','line-in minus completed')],[am('የዛሬ ምርት / ታርጌት','Today production / target'),todayMade.toLocaleString()+' / '+target+' pcs',Math.min(100,todayMade/Math.max(1,target)*100).toFixed(1)+'%']].map(x=>`<div class="sgc-dash-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><em>${x[2]}</em></div>`).join('');if($('sgcLineNote'))$('sgcLineNote').className='sgc-dash-note'+(todayMade<target?' warn':'');if($('sgcLineNote'))$('sgcLineNote').textContent=todayMade<target?am(`የቀን ታርጌት ማስጠንቀቂያ፦ ዛሬ ${todayMade} ፍሬ ተመርቷል፤ ታርጌቱ ${target} ፍሬ ነው። ቀሪ ${Math.max(0,target-todayMade)} ፍሬ አለ።`,`Daily target alert: ${todayMade} pieces produced today against a ${target}-piece target; ${Math.max(0,target-todayMade)} remain.`):am(`የቀን ታርጌት ተሳክቷል። ዛሬ ${todayMade} ፍሬ ተመርቷል።`,`Daily target achieved: ${todayMade} pieces produced today.`);
  // VIP and annual alerts: low fabric, missed daily target, and expenses exceeding recorded sales profit.
  const p=planKey(),vip=['vip_weekly','annual'].includes(p),issues=[];if(vip){if(lows.length)issues.push(am('ጨርቅ ስቶክ ዝቅተኛ ነው','Fabric stock is low')+': '+lows.map(x=>x.name).join(', '));if(todayMade<target)issues.push(am('የዛሬ ምርት ከታርጌት በታች ነው','Today’s production is below target')+` (${todayMade}/${target})`);if(expenseTotal>salesProfit)issues.push(am('ጠቅላላ ወጪ ከተመዘገበ የሽያጭ ትርፍ በልጧል','Recorded expenses exceed recorded sales profit')+` (${money(expenseTotal)} > ${money(salesProfit)})`);if(expectedProfit<0)issues.push(am('የተገመተ ትርፍ ከዜሮ በታች ነው','Estimated profit is below zero')+': '+money(expectedProfit));}
@@ -7429,5 +7429,114 @@ body.dark-theme #sgcFabricProfitPanel .sgc-fabric-profit-note{background:#20394e
 })();
 </script>
 
+
+<script id="sgc-user-requested-accurate-fixes">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const A=x=>Array.isArray(x)?x:[];
+const S=()=>window.appState||{};
+const n=x=>{const v=Number(x);return Number.isFinite(v)?v:0};
+const fmt=x=>n(x).toLocaleString(undefined,{maximumFractionDigits:2});
+const money=x=>n(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
+const L=(a,b)=>String(window.currentLang||'am').toLowerCase()==='en'?b:a;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const products=()=>A(S().products),sewing=()=>A(S().sewing),cuts=()=>A(S().cuttingRecords).length?A(S().cuttingRecords):A(S().cutting),packs=()=>A(S().packingRecords);
+const productFor=r=>products().find(p=>String(p.id)===String(r.productId))||products().find(p=>String(p.name)===String(r.productName));
+const priceFor=r=>{const p=productFor(r);return n(p?.unitPrice??r.unitPrice)};
+function packedFor(r){
+ const linked=packs().filter(x=>String(x.sewingId)===String(r.id));
+ return linked.length?linked.reduce((a,x)=>a+Math.max(0,n(x.qty)),0):Math.max(0,n(r.completed));
+}
+function renderPackingSummary(){
+ const body=$('sgcPackingSummaryBody');if(!body)return;
+ const groups=new Map();
+ sewing().forEach(r=>{
+  const p=productFor(r),key=String(r.productId||r.productName||'')+'|'+String(r.category||p?.category||'-');
+  if(!groups.has(key))groups.set(key,{name:r.productName||p?.name||'-',category:r.category||p?.category||'-',line:0,packed:0,price:priceFor(r),remaining:0});
+  const g=groups.get(key),line=Math.max(0,n(r.lineIn)),packed=Math.min(line,packedFor(r));
+  g.line+=line;g.packed+=packed;g.remaining+=Math.max(0,line-packed);g.price=priceFor(r)||g.price;
+ });
+ const head=body.closest('table')?.querySelector('thead tr');
+ if(head)head.innerHTML=[L('የምርት ስም','Product Name'),L('ካታጎሪ','Category'),L('ወደ ስፌት የገባ','Entered into Sewing'),L('የስፌት ግቤት ዋጋ','Sewing Input Value'),L('የታሸገ ብዛት','Packed Quantity'),L('የታሸገ ዋጋ','Packed Value'),L('ቀሪ ስፌት ላይ ያለ','Remaining in Sewing'),L('ቀሪ ስፌት ላይ ያለ ዋጋ','Remaining Sewing Value')].map(x=>'<th>'+x+'</th>').join('');
+ body.innerHTML=[...groups.values()].map(g=>`<tr><td><strong>${esc(g.name)}</strong></td><td>${esc(g.category)}</td><td>${fmt(g.line)} pcs</td><td>${money(g.line*g.price)}</td><td>${fmt(g.packed)} pcs</td><td>${money(g.packed*g.price)}</td><td>${fmt(g.remaining)} pcs</td><td>${money(g.remaining*g.price)}</td></tr>`).join('')||`<tr><td colspan="8">${L('ወደ ስፌት የገባ መረጃ የለም።','No sewing records yet.')}</td></tr>`;
+}
+function remainingCut(){
+ const cutMap=new Map(),lineMap=new Map();
+ cuts().forEach(c=>{const key=String(c.productId||c.productName||'');cutMap.set(key,(cutMap.get(key)||0)+Math.max(0,n(c.layers)*n(c.qtyPerLayer)));});
+ sewing().forEach(r=>{const key=String(r.productId||r.productName||'');lineMap.set(key,(lineMap.get(key)||0)+Math.max(0,n(r.lineIn)));});
+ let cut=0,line=0;
+ cutMap.forEach((v,k)=>{cut+=v;line+=Math.min(v,lineMap.get(k)||0);});
+ return {cut,line,remaining:Math.max(0,cut-line)};
+}
+function renderCutRemaining(){
+ const page=$('page-cutting');if(!page)return;
+ let box=$('sgcCutRemainingBox');
+ if(!box){box=document.createElement('section');box.id='sgcCutRemainingBox';box.className='panel sgc-cut-remaining';const anchor=page.querySelector('.section-head')||page.firstElementChild;if(anchor)anchor.insertAdjacentElement('afterend',box);else page.appendChild(box);}
+ const v=remainingCut();
+ box.innerHTML=`<div><small>${L('በቆረጣ ክፍል የቀረ ብዛት','Remaining Quantity in Cutting')}</small><strong>${fmt(v.remaining)} pcs</strong><p>${L('ጠቅላላ የተቆረጠ','Total cut')}: ${fmt(v.cut)} pcs − ${L('ወደ ስፌት የገባ','Entered sewing')}: ${fmt(v.line)} pcs</p></div>`;
+}
+function renderBusinessExtra(){
+ const page=$('page-dashboard');if(!page)return;
+ let box=$('sgcBusinessRemainingWide');
+ if(!box){box=document.createElement('section');box.id='sgcBusinessRemainingWide';box.className='panel sgc-business-wide';const anchor=$('sgcBusinessSummary')||$('opsAnalyticsPanel')||$('dashboardExtraStats')||page.querySelector('.section-head');if(anchor)anchor.insertAdjacentElement('afterend',box);else page.appendChild(box);}
+ const v=remainingCut();
+ box.innerHTML=`<h3>📊 ${L('አጠቃላይ የቆረጣ እና የስፌት ሚዛን','Overall Cutting & Sewing Balance')}</h3><div class="sgc-business-wide-value"><small>${L('ከቆረጣ ብዛት በስፌት ያልገባ ቀሪ','Cut pieces not yet entered into sewing')}</small><strong>${fmt(v.remaining)} pcs</strong></div><p>${fmt(v.cut)} − ${fmt(v.line)} = <b>${fmt(v.remaining)} pcs</b></p>`;
+}
+function refresh(){try{renderPackingSummary();renderCutRemaining();renderBusinessExtra();}catch(e){console.warn('Requested SGC fixes:',e)}}
+const style=document.createElement('style');style.id='sgc-requested-fixes-style';style.textContent=`
+.sgc-business-wide{width:100%;grid-column:1/-1;margin:14px 0;padding:22px!important}
+.sgc-business-wide h3{margin:0 0 14px}
+.sgc-business-wide-value{padding:18px;border:1px solid var(--line,#dce6ed);border-radius:13px;background:var(--panel,#fff)}
+.sgc-business-wide-value small{display:block;color:var(--muted,#647789);font-weight:700}
+.sgc-business-wide-value strong{display:block;font-size:clamp(24px,3vw,34px);margin-top:8px;color:var(--text,#172b3a)}
+.sgc-cut-remaining{margin:12px 0;background:var(--panel,#fff)!important}
+.sgc-cut-remaining small{display:block;color:var(--muted,#647789);font-weight:700}
+.sgc-cut-remaining strong{display:block;font-size:26px;margin:8px 0;color:var(--text,#172b3a)}
+.sgc-cut-remaining p{margin:0;color:var(--muted,#647789)}
+@media print{
+ html,body{background:#fff!important;color:#17212b!important}
+ body *{background-color:transparent!important;color:#17212b!important;box-shadow:none!important;text-shadow:none!important}
+ .hero,.launch-board,.sidebar,.topbar,.no-print{display:none!important}
+ .brand,.brand-icon,.cp-mark{background:transparent!important}
+ .page,.page *{color:#17212b!important}
+ .page th{background:#e8eef2!important;color:#17394a!important}
+ .page td,.page th{border-color:#8997a1!important}
+ .sgc-business-wide-value{background:#f2f5f7!important}
+ body .sgc-print-brand-header{background:#12374a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body .sgc-print-brand-header *{color:#fff!important}
+}
+`;document.head.appendChild(style);
+
+// Print selected report dates using the actual selected date input values (not the print-time clock).
+const oldPrint=window.printServiceReport;
+if(typeof oldPrint==='function'&&!oldPrint.__sgcDateFixed){
+ const wrapped=function(pageId){
+  const source=$(pageId);
+  if(source){
+   source.querySelectorAll('input[type="date"]').forEach(input=>{input.setAttribute('value',input.value||'');});
+   source.querySelectorAll('input[type="datetime-local"]').forEach(input=>{input.setAttribute('value',input.value||'');});
+  }
+  return oldPrint.apply(this,arguments);
+ };
+ wrapped.__sgcDateFixed=true;window.printServiceReport=wrapped;
+}
+const oldPrintCurrent=window.printCurrentPage;
+window.printCurrentPage=function(){
+ const page=document.querySelector('.page.active');
+ if(page&&typeof window.printServiceReport==='function')return window.printServiceReport(page.id);
+ if(typeof oldPrintCurrent==='function')return oldPrintCurrent.apply(this,arguments);
+};
+const oldRender=window.renderAllComponents;
+if(typeof oldRender==='function')window.renderAllComponents=function(){const r=oldRender.apply(this,arguments);setTimeout(refresh,0);return r;};
+const oldSave=window.saveSystemState;
+if(typeof oldSave==='function')window.saveSystemState=function(){const r=oldSave.apply(this,arguments);setTimeout(refresh,0);return r;};
+const oldSwitch=window.switchPage;
+if(typeof oldSwitch==='function')window.switchPage=function(){const r=oldSwitch.apply(this,arguments);setTimeout(refresh,30);return r;};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,400));else setTimeout(refresh,400);
+window.sgcRefreshRequestedFixes=refresh;
+})();
+</script>
+
 </body>
-</html>  
+</html>
