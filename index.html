@@ -3064,6 +3064,7 @@ function xmlCell(v){if(v===null||v===undefined)return '<Cell><Data ss:Type="Stri
 function excelSheet(name,rows){const all=Array.isArray(rows)?rows:[];if(!all.length)return `<Worksheet ss:Name="${cpXEsc(name).slice(0,31)}"><Table><Row>${xmlCell('No records')}</Row></Table></Worksheet>`;const keys=[...new Set(all.flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))];if(!keys.length)return `<Worksheet ss:Name="${cpXEsc(name).slice(0,31)}"><Table><Row>${xmlCell('Value')}</Row>${all.map(x=>`<Row>${xmlCell(x)}</Row>`).join('')}</Table></Worksheet>`;return `<Worksheet ss:Name="${cpXEsc(name).slice(0,31)}"><Table><Row>${keys.map(xmlCell).join('')}</Row>${all.map(obj=>`<Row>${keys.map(k=>xmlCell(obj?.[k])).join('')}</Row>`).join('')}</Table></Worksheet>`;}
 function exportAllDataExcel(){const state=appState||{};const sheets=[];sheets.push(excelSheet('Summary',[{Report:'ClickPaye Garment Backup',CreatedAt:new Date().toISOString(),GarmentName:state.profile?.garmentName||state.profile?.name||'',Owner:state.profile?.ownerName||'',Phone:state.profile?.phone||'',Note:'Excel workbook backup of locally saved application data'}]));const skip=new Set(['profile','subscription']);Object.keys(state).forEach(k=>{if(skip.has(k))return;const v=state[k];if(Array.isArray(v))sheets.push(excelSheet(k,v));else if(v&&typeof v==='object')sheets.push(excelSheet(k,Object.entries(v).map(([Key,Value])=>({Key,Value}))));else sheets.push(excelSheet(k,[{Value:v}]));});sheets.push(excelSheet('Profile',[state.profile||{}]));sheets.push(excelSheet('Subscription',[state.subscription||{}]));const xml=`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40">${sheets.join('')}</Workbook>`;const blob=new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ClickPaye_Full_Backup_${cpXDate(0)}.xls`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);if(typeof showToast==='function')showToast(opT('ሙሉ የExcel ባካፕ ወርዷል።','Full Excel backup downloaded.'));}
 function ensureActionModal(){let m=document.getElementById('cpConfirmBox');if(m)return m;m=document.createElement('div');m.id='cpConfirmBox';m.className='cp-confirm-overlay';m.innerHTML=`<div class="cp-confirm-card" role="dialog" aria-modal="true" aria-labelledby="cpConfirmTitle"><button class="cp-confirm-close" type="button" onclick="closeCPConfirm()" aria-label="Close">×</button><div class="cp-confirm-icon">🔐</div><h3 id="cpConfirmTitle"></h3><p id="cpConfirmText"></p><label id="cpConfirmLabel" for="cpConfirmInput"></label><input id="cpConfirmInput" autocomplete="off" spellcheck="false"><div class="cp-confirm-actions"><button class="btn" type="button" onclick="closeCPConfirm()">${opT('ይቅር','Cancel')}</button><button class="btn danger" id="cpConfirmGo" type="button"></button></div><small id="cpConfirmHint"></small></div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)closeCPConfirm();});return m;}
+  
 let cpConfirmAction=null;
 window.closeCPConfirm=function(){const m=document.getElementById('cpConfirmBox');if(m)m.classList.remove('show');cpConfirmAction=null;};
 function openCPConfirm({title,text,label,phrase,button,hint,action}){ensureActionModal();document.getElementById('cpConfirmTitle').textContent=title;document.getElementById('cpConfirmText').textContent=text;document.getElementById('cpConfirmLabel').textContent=label;document.getElementById('cpConfirmInput').value='';document.getElementById('cpConfirmInput').placeholder=phrase;document.getElementById('cpConfirmGo').textContent=button;document.getElementById('cpConfirmHint').textContent=hint||'';cpConfirmAction={phrase,action};document.getElementById('cpConfirmGo').onclick=()=>{const val=document.getElementById('cpConfirmInput').value.trim();if(!cpConfirmAction||val!==cpConfirmAction.phrase){document.getElementById('cpConfirmHint').textContent=opT('መልሱ ትክክል አይደለም። እንደገና ይሞክሩ።','That answer is not correct. Please try again.');document.getElementById('cpConfirmInput').focus();return;}const fn=cpConfirmAction.action;closeCPConfirm();fn();};document.getElementById('cpConfirmBox').classList.add('show');setTimeout(()=>document.getElementById('cpConfirmInput').focus(),60);}
@@ -3250,7 +3251,6 @@ window.openProductModal=function(){const html=`<form class="form-grid" onsubmit=
 <div class="field"><label>${T('የጨርቅ አንድ ኪሎ ዋጋ (ETB/kg)','Fabric cost per kg (ETB/kg)')}</label><input id="sgcPKgCost" type="number" min="0" step="any" placeholder="${T('ከጨርቅ ስቶክ ይወሰዳል','Uses selected fabric stock cost')}" readonly></div>
 <div class="field"><label>${T('የምርት ሁኔታ (ከወር ፓኬጅ ጀምሮ)','Product status (monthly plan and above)')}</label><select id="sgcPStatus" ${appState.subscription?.plan==='weekly'?'disabled':''}><option value="finished">${T('ያለቀለት ምርት','Finished product')}</option><option value="not-sewn">${T('ወደ ስፌት ያልገባ','Not yet entered sewing')}</option></select><small>${appState.subscription?.plan==='weekly'?T('በሳምንታዊ ፓኬጅ ያለቀለት ምርት ብቻ ይመዘገባል።','Weekly package supports finished products only.'):''}</small></div>
 <div class="field full"><p class="muted">${T('የምርት ዋጋ ማለት የአንድ ልብስ የሽያጭ ዋጋ ነው፤ የጨርቅ ኪሎ ዋጋ ደግሞ ከStock መረጃ ይመጣል።','Garment selling price and fabric cost/kg are stored separately. Fabric cost is read from Stock.')}</p></div>
-
 <div class="field full"><button class="btn primary" type="submit">💾 ${T('ምርት መዝግብ','Save product')}</button></div></form>`;openAppModal(T('የምርት ካታሎግ መመዝገቢያ','Product catalog entry'),html);const sel=$('sgcPFabric'),cost=$('sgcPKgCost');sel?.addEventListener('change',()=>{const st=(appState.stock||[]).find(x=>x.id===sel.value);cost.value=st?n(st.unitCostKg):'';});};
 window.sgcSaveProduct=function(e){e.preventDefault();const name=$('sgcPName').value.trim(),category=$('sgcPCat').value.trim(),unitPrice=n($('sgcPPrice').value),fabricStockId=$('sgcPFabric').value,st=(appState.stock||[]).find(x=>x.id===fabricStockId);if(!name||unitPrice<0)return;const existing=(appState.products||[]).find(p=>String(p.name).trim().toLowerCase()===name.toLowerCase());if(existing){existing.category=category;existing.unitPrice=unitPrice;existing.fabricStockId=fabricStockId;existing.fabricName=st?.name||'';existing.unitCostKg=st?n(st.unitCostKg):0;existing.finishedProduct=appState.subscription?.plan==='weekly'?true:$('sgcPStatus')?.value!=='not-sewn';}else appState.products.push({id:'p_'+Date.now(),name,category,unitPrice,fabricStockId,fabricName:st?.name||'',unitCostKg:st?n(st.unitCostKg):0,finishedProduct:appState.subscription?.plan==='weekly'?true:$('sgcPStatus')?.value!=='not-sewn'});saveSystemState();closeAppModal();if(typeof renderProductsTable==='function')renderProductsTable();showToast(T('የምርት መረጃ ተመዝግቧል።','Product details saved.'));};
 // Production entry: fabric cost/kg from selected Stock; selling price from selected Product.
@@ -6142,99 +6142,6 @@ const observer=new MutationObserver(()=>setupSupport());observer.observe(documen
 body.dark-theme #sgcSalesAnalysis .sgc-insight-card{background:var(--panel,#171b26);border-color:var(--border,#303746)}
 </style>
 
-<style id="sgc-mobile-dock-and-professional-polish">
-/* Professional information hierarchy and visual consistency. */
-.section-head h2,.section-head h3{font-weight:850;line-height:1.45;letter-spacing:-.2px}
-.section-head p,.panel-sub,.notice,.stat-note{line-height:1.85;max-width:980px}
-.panel-sub{font-size:12px}
-.legend{flex-wrap:wrap;row-gap:8px;line-height:1.65}
-.table-wrap{box-shadow:0 5px 18px rgba(18,48,65,.045)}
-th{font-weight:850;letter-spacing:.045em;padding-top:13px;padding-bottom:13px}
-td{line-height:1.65}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #36a9b155;outline-offset:2px}
-@media(max-width:760px){
-  /* Put Dashboard title, language selector and light/dark control in a bottom dock. */
-  .topbar{
-    position:fixed!important;
-    top:auto!important;
-    bottom:0!important;
-    left:0!important;
-    right:0!important;
-    width:100%!important;
-    height:auto!important;
-    min-height:0!important;
-    box-sizing:border-box!important;
-    display:grid!important;
-    grid-template-columns:auto minmax(0,1fr)!important;
-    grid-template-rows:auto auto!important;
-    align-items:center!important;
-    gap:6px 9px!important;
-    padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
-    background:rgba(255,255,255,.97)!important;
-    border-top:1px solid var(--line,#dce6ef)!important;
-    border-bottom:0!important;
-    box-shadow:0 -7px 25px rgba(16,35,52,.12)!important;
-    backdrop-filter:blur(18px)!important;
-    z-index:100!important;
-  }
-  body.dark-theme .topbar{
-    background:rgba(18,29,43,.97)!important;
-    border-top-color:#303d4d!important;
-    box-shadow:0 -7px 25px rgba(0,0,0,.28)!important;
-  }
-  .top-left{display:contents!important}
-  .top-left .hamb{
-    display:inline-flex!important;
-    grid-column:1!important;grid-row:1!important;
-    align-items:center;justify-content:center;
-    min-width:42px;min-height:42px;
-  }
-  .top-actions{
-    display:flex!important;
-    grid-column:2!important;grid-row:1!important;
-    justify-content:flex-end!important;
-    align-items:center!important;
-    gap:7px!important;
-    min-width:0!important;
-  }
-  .top-actions .hide-mobile{display:none!important}
-  #appLangSelect{max-width:116px!important;min-width:0!important;font-size:12px!important;padding:7px 8px!important}
-  #themeBtn{min-width:40px;min-height:40px;padding:7px!important;font-size:17px!important}
-  #quickAddBtn{min-height:40px;padding:7px 10px!important;font-size:11px!important;white-space:nowrap}
-  .page-title{
-    display:block!important;
-    grid-column:1/-1!important;grid-row:2!important;
-    width:100%!important;box-sizing:border-box!important;
-    border-top:1px solid var(--line,#dce6ef)!important;
-    padding:7px 2px 1px!important;
-    margin:0!important;
-    font-size:14px!important;
-    line-height:1.35!important;
-    font-weight:850!important;
-    text-align:left!important;
-  }
-  body.dark-theme .page-title{border-top-color:#303d4d!important}
-  .content{padding:14px 13px calc(112px + env(safe-area-inset-bottom))!important}
-  .footer-note{padding-bottom:8px}
-  .section-head{align-items:flex-start;flex-wrap:wrap}
-  .section-head p,.panel-sub,.stat-note{font-size:11px}
-  .panel,.stat{min-width:0}
-  .bar-chart{gap:7px}
-  .bar-day small{font-size:9px}
-  .table-wrap{-webkit-overflow-scrolling:touch}
-}
-@media(max-width:380px){
-  .topbar{gap:5px 6px!important;padding-left:9px!important;padding-right:9px!important}
-  .top-actions{gap:5px!important}
-  #appLangSelect{max-width:96px!important;font-size:11px!important}
-  #quickAddBtn{font-size:10px!important;padding:6px 7px!important}
-  .content{padding-left:10px!important;padding-right:10px!important}
-}
-@media print{
-  .topbar{display:none!important}
-  .content{padding-bottom:0!important}
-}
-</style>
 
 <style id="sgc-mobile-dock-and-professional-polish">
 /* Professional information hierarchy and visual consistency. */
@@ -8027,54 +7934,12 @@ body.dark-theme .content .badge.neutral{color:#354454!important;background:#e4ea
   window.renderSuppliersTable=function(){const body=$('suppliersTableBody');if(!body)return;body.replaceChildren();(appState.suppliers||[]).forEach(s=>{const tr=document.createElement('tr');cell(tr,s.name);cell(tr,s.phone);cell(tr,s.material);cell(tr,s.address);actionCell(tr,s.id,window.deleteSupplier);body.appendChild(tr);});};
   window.renderEmployeesTable=function(){const body=$('employeesTableBody');if(!body)return;body.replaceChildren();(appState.employees||[]).forEach(e=>{const tr=document.createElement('tr');cell(tr,e.name);cell(tr,e.phone);cell(tr,e.role);cell(tr,e.payCycle);cell(tr,money(e.salary)+' ETB');actionCell(tr,e.id,window.deleteEmployee);body.appendChild(tr);});};
 
-  // 3) Full JSON backup and guarded restore; existing PDF/Excel backup remains available.
-  function downloadJSON(){
-    try{
-      const payload={format:'ClickPayeGarmentBackup',version:1,createdAt:new Date().toISOString(),data:appState};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-      const url=URL.createObjectURL(blob);const a=document.createElement('a');
-      a.href=url;a.download='ClickPaye_Full_Backup_'+new Date().toISOString().slice(0,10)+'.json';
-      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-      if(typeof showToast==='function')showToast('JSON backup downloaded successfully.');
-    }catch(err){console.error('JSON backup failed',err);if(typeof showToast==='function')showToast('Backup failed. Please try again.');}
-  }
-  function restoreJSON(file){
-    if(!file)return;
-    const reader=new FileReader();
-    reader.onload=()=>{
-      try{
-        const parsed=JSON.parse(String(reader.result||''));
-        const incoming=parsed&&parsed.format==='ClickPayeGarmentBackup'?parsed.data:parsed;
-        if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Invalid backup format');
-        const required=['profile','stock','production','sales','expenses','products','orders','customers','suppliers','employees'];
-        for(const key of required){if(!(key in incoming))throw new Error('Backup is missing required data: '+key);}
-        if(!confirm('Restore this backup? Current records will be replaced. Download a backup of current data first.'))return;
-        const clean={...appState,...incoming};
-        // Do not import external activation/payment state as part of a business-data restore.
-        if(appState.subscription)clean.subscription=appState.subscription;
-        appState=clean;
-        if(typeof saveSystemState==='function')saveSystemState();
-        if(typeof showToast==='function')showToast('Backup restored successfully.');
-        setTimeout(()=>location.reload(),350);
-      }catch(err){console.error('Restore failed',err);alert('Backup could not be restored. The file may be invalid or incomplete.');}
-    };
-    reader.onerror=()=>alert('Could not read the selected backup file.');
-    reader.readAsText(file);
-  }
-  function addBackupControls(){
-    const panel=$('page-settings')?.querySelector('.grid.two-col .panel:nth-child(2)');
-    if(!panel||$('cpJsonBackupControls'))return;
-    const box=document.createElement('div');box.id='cpJsonBackupControls';box.className='btn-row';box.style.cssText='margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#ddd);';
-    const backup=document.createElement('button');backup.type='button';backup.className='btn primary';backup.textContent='⬇️ Download JSON Backup';backup.addEventListener('click',downloadJSON);
-    const restore=document.createElement('button');restore.type='button';restore.className='btn orange';restore.textContent='↥ Restore JSON Backup';
-    const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.addEventListener('change',()=>{restoreJSON(input.files&&input.files[0]);input.value='';});
-    restore.addEventListener('click',()=>input.click());box.append(backup,restore,input);panel.appendChild(box);
-  }
+  // JSON backup/restore controls intentionally omitted as requested.
 
   // 4) Gracefully report storage quota/private-mode failures rather than silently losing saves.
   if(typeof window.saveSystemState==='function'&&!window.saveSystemState.__cpSafeWrapped){
     const originalSave=window.saveSystemState;
-    const safeSave=function(){try{return originalSave.apply(this,arguments);}catch(err){console.error('Unable to save application data',err);if(typeof showToast==='function')showToast('⚠️ Save failed: device storage may be full. Download a JSON backup and free storage.');return false;}};
+    const safeSave=function(){try{return originalSave.apply(this,arguments);}catch(err){console.error('Unable to save application data',err);if(typeof showToast==='function')showToast('⚠️ Save failed: device storage may be full. Free device storage and try again.');return false;}};
     safeSave.__cpSafeWrapped=true;window.saveSystemState=safeSave;
   }
 
@@ -8104,9 +7969,6 @@ body.dark-theme .content .badge.neutral{color:#354454!important;background:#e4ea
     return originalOrder.apply(this,arguments);
   };
 
-  function init(){addBackupControls();}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-  // The backup controls are injected after the existing settings enhancements have finished.
-  setTimeout(init,500);
+  // No JSON backup/restore controls are injected.
 })();
 </script>
