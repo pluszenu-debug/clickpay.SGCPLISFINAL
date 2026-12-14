@@ -180,7 +180,40 @@ th{background:linear-gradient(90deg,#e5f4f5,#f3f8fa);color:#245566}body.dark-the
 
 <style id="sgc-white-tables-and-print-fix">
 
-/* Removed conflicting dark-mode white-surface override; dark-mode palette below controls contrast. */
+/* SGC targeted readability patch: white work surfaces and legible tables */
+body.dark-theme .content .panel,
+body.dark-theme .content .stat,
+body.dark-theme .content .result-box,
+body.dark-theme .content .calc,
+body.dark-theme .content .table-wrap,
+body.dark-theme .content .quick-card,
+body.dark-theme .content .sgc-pro-panel,
+body.dark-theme .content .sgc-pro-kpi,
+body.dark-theme .content .sgc-flow-card,
+body.dark-theme .content .sgc-flow-kpi,
+body.dark-theme .content .sgc-finance-kpi,
+body.dark-theme .content .sgc-summary-item,
+body.dark-theme .content .sgc-dash-kpi,
+body.dark-theme .content .sgc-dashboard-wide {
+  background:#fff!important;
+  color:#263442!important;
+  border-color:#dce3e9!important;
+}
+body.dark-theme .content .panel *,
+body.dark-theme .content .stat *,
+body.dark-theme .content .result-box *,
+body.dark-theme .content .calc *,
+body.dark-theme .content .quick-card *,
+body.dark-theme .content .sgc-pro-panel *,
+body.dark-theme .content .sgc-pro-kpi *,
+body.dark-theme .content .sgc-flow-card *,
+body.dark-theme .content .sgc-flow-kpi *,
+body.dark-theme .content .sgc-finance-kpi *,
+body.dark-theme .content .sgc-summary-item *,
+body.dark-theme .content .sgc-dash-kpi *,
+body.dark-theme .content .sgc-dashboard-wide * {
+  color:#263442!important;
+}
 .content .table-wrap,
 .content table,
 .content thead,
@@ -3064,7 +3097,6 @@ function xmlCell(v){if(v===null||v===undefined)return '<Cell><Data ss:Type="Stri
 function excelSheet(name,rows){const all=Array.isArray(rows)?rows:[];if(!all.length)return `<Worksheet ss:Name="${cpXEsc(name).slice(0,31)}"><Table><Row>${xmlCell('No records')}</Row></Table></Worksheet>`;const keys=[...new Set(all.flatMap(x=>x&&typeof x==='object'?Object.keys(x):[]))];if(!keys.length)return `<Worksheet ss:Name="${cpXEsc(name).slice(0,31)}"><Table><Row>${xmlCell('Value')}</Row>${all.map(x=>`<Row>${xmlCell(x)}</Row>`).join('')}</Table></Worksheet>`;return `<Worksheet ss:Name="${cpXEsc(name).slice(0,31)}"><Table><Row>${keys.map(xmlCell).join('')}</Row>${all.map(obj=>`<Row>${keys.map(k=>xmlCell(obj?.[k])).join('')}</Row>`).join('')}</Table></Worksheet>`;}
 function exportAllDataExcel(){const state=appState||{};const sheets=[];sheets.push(excelSheet('Summary',[{Report:'ClickPaye Garment Backup',CreatedAt:new Date().toISOString(),GarmentName:state.profile?.garmentName||state.profile?.name||'',Owner:state.profile?.ownerName||'',Phone:state.profile?.phone||'',Note:'Excel workbook backup of locally saved application data'}]));const skip=new Set(['profile','subscription']);Object.keys(state).forEach(k=>{if(skip.has(k))return;const v=state[k];if(Array.isArray(v))sheets.push(excelSheet(k,v));else if(v&&typeof v==='object')sheets.push(excelSheet(k,Object.entries(v).map(([Key,Value])=>({Key,Value}))));else sheets.push(excelSheet(k,[{Value:v}]));});sheets.push(excelSheet('Profile',[state.profile||{}]));sheets.push(excelSheet('Subscription',[state.subscription||{}]));const xml=`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40">${sheets.join('')}</Workbook>`;const blob=new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ClickPaye_Full_Backup_${cpXDate(0)}.xls`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);if(typeof showToast==='function')showToast(opT('ሙሉ የExcel ባካፕ ወርዷል።','Full Excel backup downloaded.'));}
 function ensureActionModal(){let m=document.getElementById('cpConfirmBox');if(m)return m;m=document.createElement('div');m.id='cpConfirmBox';m.className='cp-confirm-overlay';m.innerHTML=`<div class="cp-confirm-card" role="dialog" aria-modal="true" aria-labelledby="cpConfirmTitle"><button class="cp-confirm-close" type="button" onclick="closeCPConfirm()" aria-label="Close">×</button><div class="cp-confirm-icon">🔐</div><h3 id="cpConfirmTitle"></h3><p id="cpConfirmText"></p><label id="cpConfirmLabel" for="cpConfirmInput"></label><input id="cpConfirmInput" autocomplete="off" spellcheck="false"><div class="cp-confirm-actions"><button class="btn" type="button" onclick="closeCPConfirm()">${opT('ይቅር','Cancel')}</button><button class="btn danger" id="cpConfirmGo" type="button"></button></div><small id="cpConfirmHint"></small></div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)closeCPConfirm();});return m;}
-  
 let cpConfirmAction=null;
 window.closeCPConfirm=function(){const m=document.getElementById('cpConfirmBox');if(m)m.classList.remove('show');cpConfirmAction=null;};
 function openCPConfirm({title,text,label,phrase,button,hint,action}){ensureActionModal();document.getElementById('cpConfirmTitle').textContent=title;document.getElementById('cpConfirmText').textContent=text;document.getElementById('cpConfirmLabel').textContent=label;document.getElementById('cpConfirmInput').value='';document.getElementById('cpConfirmInput').placeholder=phrase;document.getElementById('cpConfirmGo').textContent=button;document.getElementById('cpConfirmHint').textContent=hint||'';cpConfirmAction={phrase,action};document.getElementById('cpConfirmGo').onclick=()=>{const val=document.getElementById('cpConfirmInput').value.trim();if(!cpConfirmAction||val!==cpConfirmAction.phrase){document.getElementById('cpConfirmHint').textContent=opT('መልሱ ትክክል አይደለም። እንደገና ይሞክሩ።','That answer is not correct. Please try again.');document.getElementById('cpConfirmInput').focus();return;}const fn=cpConfirmAction.action;closeCPConfirm();fn();};document.getElementById('cpConfirmBox').classList.add('show');setTimeout(()=>document.getElementById('cpConfirmInput').focus(),60);}
@@ -3276,6 +3308,7 @@ window.sgcSaveSewing=function(e,id){e.preventDefault();const p=(appState.product
 window.sgcDeleteSewing=function(id){appState.sewing=appState.sewing.filter(x=>x.id!==id);saveSystemState();sgcRenderSewing();};
 window.sgcSaveSewTarget=function(){appState.settings.sewingTarget=Math.max(0,n($('sgcSewTarget')?.value));saveSystemState();sgcRenderSewing();};
 window.sgcRenderSewing=function(){const date=$('sgcSewDate')?.value||today(),rows=(appState.sewing||[]).filter(x=>x.date===date),ins=rows.reduce((s,x)=>s+n(x.lineIn),0),done=rows.reduce((s,x)=>s+n(x.completed),0),remaining=rows.reduce((s,x)=>s+n(x.remaining),0),value=rows.reduce((s,x)=>s+n(x.completedValue),0),target=n(appState.settings.sewingTarget)||500,pct=target?done/target*100:0;const k=$('sgcSewKPIs');if(k)k.innerHTML=[[T('ወደ መስመር የገባ','Line in'),ins+' pcs'],[T('ተጠናቆ የወጣ','Completed'),done+' pcs'],[T('ቀሪ ስራ','Work remaining'),remaining+' pcs'],[T('የተጠናቀቀ ዋጋ','Completed value'),value.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB']].map(x=>`<div class="sgc-pro-kpi"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');const ts=$('sgcSewTargetStatus');if(ts)ts.innerHTML=`<div class="sgc-pro-panel ${pct>=100?'':'sgc-red'}"><strong class="${pct<100?'sgc-blink':''}">${pct>=100?'🟢':'🔴'} ${T('የቀን ታርጌት አፈፃፀም','Daily target progress')}: ${Math.min(100,pct).toFixed(1)}%</strong><div class="sgc-targetbar"><span style="width:${Math.min(100,pct)}%;${pct<100?'background:#d72d3b':''}"></span></div><p>${T('ታርጌት','Target')}: ${target} pcs · ${T('የተጠናቀቀ','Completed')}: ${done} pcs ${pct<100?T('— ታርጌቱ አልተሳካም።','— target not achieved yet.'):T('— ታርጌቱ ተሳክቷል።','— target achieved.')}</p></div>`;const body=$('sgcSewBody');if(body)body.innerHTML=rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.productName)}</td><td>${esc(x.category)}</td><td>${n(x.lineIn)}</td><td>${n(x.completed)}</td><td>${n(x.remaining)}</td><td>${n(x.unitPrice).toFixed(2)} ETB</td><td>${n(x.completedValue).toFixed(2)} ETB</td><td><button class="btn sm" onclick="sgcOpenSewingModal('${esc(x.id)}')">Edit</button> <button class="btn sm danger" onclick="sgcDeleteSewing('${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="9">No sewing entries for this date.</td></tr>';};
+  
 window.sgcExportSewing=function(){const rows=[['Date','Product','Category','Line in','Completed','Remaining','Unit price ETB','Completed value ETB'],...(appState.sewing||[]).map(x=>[x.date,x.productName,x.category,x.lineIn,x.completed,x.remaining,x.unitPrice,x.completedValue])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`SGC_Sewing_${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 // Correct total consumption terminology and calculation stays total fabric kg / total quantity.
 function fixConsumptionLabel(){document.querySelectorAll('#page-cutting th,#page-cutting small,#page-cutting label').forEach(el=>{if(/ኮንሰምፕሽን\/ፍሬ|የአንድ ፍሬ ኮንሰምፕሽን|Consumption per piece|Kg\/piece/i.test(el.textContent))el.textContent=T('አጠቃላይ ኮንሰምፕሽን (ኪሎ/ፍሬ)','Consumption (kg per piece)');});}
@@ -3779,7 +3812,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if($('sgcProductStockNote'))$('sgcProductStockNote').innerHTML=made===0&&sold===0?am('ማብራሪያ፦ ምርት እና ሽያጭ ሲመዘገቡ ብዛቱና ዋጋው በራስ-ሰር ይሰላል።','Explanation: quantity and value calculate automatically after production and sales entries.'):am(`ማብራሪያ፦ በመዝገብ ላይ ${made.toLocaleString()} ፍሬ ተመርቷል፣ ${sold.toLocaleString()} ፍሬ ተሽጧል፣ የሚቀረው ብዛት ${unsold.toLocaleString()} ፍሬ እና ግምታዊ ዋጋ ${money(unsoldVal)} ነው። ይህ በመዝገቦቹ ላይ የተመሠረተ ግምት ነው፤ አካላዊ ስቶክን ያረጋግጡ።`,`Explanation: records show ${made.toLocaleString()} produced and ${sold.toLocaleString()} sold, with ${unsold.toLocaleString()} pieces and estimated value ${money(unsoldVal)} remaining. This is record-based; verify physical stock.`);
  const totalKg=stock.reduce((a,x)=>a+num(x.qtyKg??x.qty??x.kg),0),stockValue=stock.reduce((a,x)=>a+num(x.qtyKg??x.qty??x.kg)*num(x.unitCostKg??x.costPerKg??x.unitCost),0);const usedKg=production.reduce((a,x)=>a+num(x.fabricKg??x.usedKg??x.consumedKg??x.fabricUsedKg??x.totalFabricKg),0);const lows=stock.filter(x=>num(x.qtyKg??x.qty??x.kg)<=num(x.minAlertKg??x.minAlert??x.minQty??5));
  if($('sgcFabricKpis'))$('sgcFabricKpis').innerHTML=[[am('ጠቅላላ ያለ ጨርቅ','Total fabric available'),totalKg.toLocaleString(undefined,{maximumFractionDigits:2})+' kg',money(stockValue)+' '+am('የስቶክ ዋጋ','stock value')],[am('ለምርት የተጠቀመ ኪሎ (በመዝገብ)','Recorded fabric used'),usedKg.toLocaleString(undefined,{maximumFractionDigits:2})+' kg',am('የሚታወቁ የኪሎ መስኮች ብቻ','only recorded kg fields')],[am('ዝቅተኛ እስቶክ አላርም','Low-stock alerts'),lows.length+' '+am('የጨርቅ አይነት','fabric item(s)'),am('የተወሰነ የአላርም መጠን','configured thresholds')]].map(x=>`<div class="sgc-dash-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><em>${x[2]}</em></div>`).join('');if($('sgcFabricRows'))$('sgcFabricRows').innerHTML=stock.map(x=>{const q=num(x.qtyKg??x.qty??x.kg),unit=num(x.unitCostKg??x.costPerKg??x.unitCost),min=num(x.minAlertKg??x.minAlert??x.minQty??5),low=q<=min;return `<tr><td><b>${esc(x.name||x.fabricName||'—')}</b></td><td style="color:${low?'#d92332':'#168653'};font-weight:900">${q.toLocaleString(undefined,{maximumFractionDigits:2})} kg</td><td>${money(unit)}</td><td>${money(q*unit)}</td><td>${min} kg</td><td><span style="font-weight:900;color:${low?'#d92332':'#168653'}">${low?'🔴 '+am('ዝቅተኛ ነው','LOW STOCK'):'🟢 '+am('ደህና ነው','OK')}</span></td></tr>`;}).join('')||`<tr><td colspan="6">${am('ጨርቅ ሲመዘገብ እዚህ ይታያል።','Fabric records will appear here.')}</td></tr>`;
- if($('sgcFabricStockNote'))$('sgcFabricStockNote').className='sgc-dash-note'+(lows.length?' warn':'');if($('sgcFabricStockNote'))$('sgcFabricStockNote').innerHTML=lows.length?`🔴 ${am('የሚከተሉት ጨርቆች ከአላርም መጠናቸው በታች ናቸው፦','These fabrics are at or below their alert thresholds:')} <b>${lows.map(x=>esc(x.name||x.fabricName||'—')+' ('+num(x.qtyKg??x.qty??x.kg)+' kg)').join(', ')}</b>. ${am('በተመሳሳይ የጨርቅ ስም እስቶክ ሲጨመር ሁኔታው በራስ-ሰር ይዘምናል።','Adding stock under the same item updates the alert automatically.')}`:am('ማብራሪያ፦ የጨርቅ ኪሎ ከተዘጋጀው የአላርም መጠን በታች ሲወርድ ቀይ ማስጠንቀቂያ ይታያል። መጠኑ ከፍ ሲል አላርሙ በራሱ ይጠፋል።','Explanation: a red alert appears when fabric stock falls to or below its threshold and clears automatically when stock rises above it.');
+ if($('sgcFabricStockNote'))$('sgcFabricStockNote').className='sgc-dash-note'+(lows.length?' warn':'');if($('sgcFabricStockNote'))$('sgcFabricStockNote').innerHTML=lows.length?`🔴 ${am('የሚከተሉት ጨርቆች ከአላርም መጠናቸው በታች ወይም እኩል ናቸው፦','These fabrics are at or below their alert thresholds:')} <b>${lows.map(x=>esc(x.name||x.fabricName||'—')+' ('+num(x.qtyKg??x.qty??x.kg)+' kg)').join(', ')}</b>. ${am('በተመሳሳይ የጨርቅ ስም እስቶክ ሲጨመር ሁኔታው በራስ-ሰር ይዘምናል።','Adding stock under the same item updates the alert automatically.')}`:am('ማብራሪያ፦ የጨርቅ ኪሎ ከተዘጋጀው የአላርም መጠን በታች ሲወርድ ቀይ ማስጠንቀቂያ ይታያል። መጠኑ ከፍ ሲል አላርሙ በራሱ ይጠፋል።','Explanation: a red alert appears when fabric stock falls to or below its threshold and clears automatically when stock rises above it.');
  const _today=new Date(),today=_today.getFullYear()+'-'+String(_today.getMonth()+1).padStart(2,'0')+'-'+String(_today.getDate()).padStart(2,'0'),todayMade=production.filter(x=>String(x.date||'').slice(0,10)===today).reduce((a,x)=>a+num(x.quantity??x.qty??x.produced??x.pieces),0),target=num(s.settings?.dailyTarget)||1000;const lineIn=sewing.reduce((a,x)=>a+num(x.lineIn),0),completed=sewing.reduce((a,x)=>a+num(x.completed),0),remaining=products.reduce((a,p)=>a+Math.max(0,num(p.cutStockQty)+((sewing.filter(x=>x.productId===p.id).reduce((z,x)=>z+num(x.lineIn)-num(x.completed),0)))),0),lineValue=sewing.reduce((a,x)=>a+num(x.completedValue),0);if($('sgcLineKpis'))$('sgcLineKpis').innerHTML=[[am('ወደ መስመር የገባ','Line input'),lineIn.toLocaleString()+' pcs',am('በመዝገብ የገባ ጠቅላላ','recorded total')],[am('ታሽጎ የወጣ / ተጠናቀቀ','Completed'),completed.toLocaleString()+' pcs',money(lineValue)+' '+am('የተጠናቀቀ ዋጋ','completed value')],[am('በመስመር ላይ የቀረ','Work remaining'),Math.max(0,lineIn-completed).toLocaleString()+' pcs',am('የገባ − የተጠናቀቀ','line-in minus completed')],[am('የዛሬ ምርት / ታርጌት','Today production / target'),todayMade.toLocaleString()+' / '+target+' pcs',Math.min(100,todayMade/Math.max(1,target)*100).toFixed(1)+'%']].map(x=>`<div class="sgc-dash-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><em>${x[2]}</em></div>`).join('');if($('sgcLineNote'))$('sgcLineNote').className='sgc-dash-note'+(todayMade<target?' warn':'');if($('sgcLineNote'))$('sgcLineNote').textContent=todayMade<target?am(`የቀን ታርጌት ማስጠንቀቂያ፦ ዛሬ ${todayMade} ፍሬ ተመርቷል፤ ታርጌቱ ${target} ፍሬ ነው። ቀሪ ${Math.max(0,target-todayMade)} ፍሬ አለ።`,`Daily target alert: ${todayMade} pieces produced today against a ${target}-piece target; ${Math.max(0,target-todayMade)} remain.`):am(`የቀን ታርጌት ተሳክቷል። ዛሬ ${todayMade} ፍሬ ተመርቷል።`,`Daily target achieved: ${todayMade} pieces produced today.`);
  // VIP and annual alerts: low fabric, missed daily target, and expenses exceeding recorded sales profit.
  const p=planKey(),vip=['vip_weekly','annual'].includes(p),issues=[];if(vip){if(lows.length)issues.push(am('ጨርቅ ስቶክ ዝቅተኛ ነው','Fabric stock is low')+': '+lows.map(x=>x.name).join(', '));if(todayMade<target)issues.push(am('የዛሬ ምርት ከታርጌት በታች ነው','Today’s production is below target')+` (${todayMade}/${target})`);if(expenseTotal>salesProfit)issues.push(am('ጠቅላላ ወጪ ከተመዘገበ የሽያጭ ትርፍ በልጧል','Recorded expenses exceed recorded sales profit')+` (${money(expenseTotal)} > ${money(salesProfit)})`);if(expectedProfit<0)issues.push(am('የተገመተ ትርፍ ከዜሮ በታች ነው','Estimated profit is below zero')+': '+money(expectedProfit));}
@@ -6142,6 +6175,99 @@ const observer=new MutationObserver(()=>setupSupport());observer.observe(documen
 body.dark-theme #sgcSalesAnalysis .sgc-insight-card{background:var(--panel,#171b26);border-color:var(--border,#303746)}
 </style>
 
+<style id="sgc-mobile-dock-and-professional-polish">
+/* Professional information hierarchy and visual consistency. */
+.section-head h2,.section-head h3{font-weight:850;line-height:1.45;letter-spacing:-.2px}
+.section-head p,.panel-sub,.notice,.stat-note{line-height:1.85;max-width:980px}
+.panel-sub{font-size:12px}
+.legend{flex-wrap:wrap;row-gap:8px;line-height:1.65}
+.table-wrap{box-shadow:0 5px 18px rgba(18,48,65,.045)}
+th{font-weight:850;letter-spacing:.045em;padding-top:13px;padding-bottom:13px}
+td{line-height:1.65}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #36a9b155;outline-offset:2px}
+@media(max-width:760px){
+  /* Put Dashboard title, language selector and light/dark control in a bottom dock. */
+  .topbar{
+    position:fixed!important;
+    top:auto!important;
+    bottom:0!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    box-sizing:border-box!important;
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    gap:6px 9px!important;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.97)!important;
+    border-top:1px solid var(--line,#dce6ef)!important;
+    border-bottom:0!important;
+    box-shadow:0 -7px 25px rgba(16,35,52,.12)!important;
+    backdrop-filter:blur(18px)!important;
+    z-index:100!important;
+  }
+  body.dark-theme .topbar{
+    background:rgba(18,29,43,.97)!important;
+    border-top-color:#303d4d!important;
+    box-shadow:0 -7px 25px rgba(0,0,0,.28)!important;
+  }
+  .top-left{display:contents!important}
+  .top-left .hamb{
+    display:inline-flex!important;
+    grid-column:1!important;grid-row:1!important;
+    align-items:center;justify-content:center;
+    min-width:42px;min-height:42px;
+  }
+  .top-actions{
+    display:flex!important;
+    grid-column:2!important;grid-row:1!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    gap:7px!important;
+    min-width:0!important;
+  }
+  .top-actions .hide-mobile{display:none!important}
+  #appLangSelect{max-width:116px!important;min-width:0!important;font-size:12px!important;padding:7px 8px!important}
+  #themeBtn{min-width:40px;min-height:40px;padding:7px!important;font-size:17px!important}
+  #quickAddBtn{min-height:40px;padding:7px 10px!important;font-size:11px!important;white-space:nowrap}
+  .page-title{
+    display:block!important;
+    grid-column:1/-1!important;grid-row:2!important;
+    width:100%!important;box-sizing:border-box!important;
+    border-top:1px solid var(--line,#dce6ef)!important;
+    padding:7px 2px 1px!important;
+    margin:0!important;
+    font-size:14px!important;
+    line-height:1.35!important;
+    font-weight:850!important;
+    text-align:left!important;
+  }
+  body.dark-theme .page-title{border-top-color:#303d4d!important}
+  .content{padding:14px 13px calc(112px + env(safe-area-inset-bottom))!important}
+  .footer-note{padding-bottom:8px}
+  .section-head{align-items:flex-start;flex-wrap:wrap}
+  .section-head p,.panel-sub,.stat-note{font-size:11px}
+  .panel,.stat{min-width:0}
+  .bar-chart{gap:7px}
+  .bar-day small{font-size:9px}
+  .table-wrap{-webkit-overflow-scrolling:touch}
+}
+@media(max-width:380px){
+  .topbar{gap:5px 6px!important;padding-left:9px!important;padding-right:9px!important}
+  .top-actions{gap:5px!important}
+  #appLangSelect{max-width:96px!important;font-size:11px!important}
+  #quickAddBtn{font-size:10px!important;padding:6px 7px!important}
+  .content{padding-left:10px!important;padding-right:10px!important}
+}
+@media print{
+  .topbar{display:none!important}
+  .content{padding-bottom:0!important}
+}
+</style>
 
 <style id="sgc-mobile-dock-and-professional-polish">
 /* Professional information hierarchy and visual consistency. */
@@ -6313,7 +6439,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     // Carry the active app theme into the print iframe. Without the body class,
     // theme selectors (including dark-theme color palettes) do not match the clone.
     const bodyClass=String(document.body.className||'').replace(/["&<>]/g,'');
-    const doc='<!doctype html><html class="'+String(document.documentElement.className||'').replace(/["&<>]/g,'')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title>'+styles+'<style>'+css+'</style></head><body class="'+bodyClass+'"><main id="sgcPrintRoot"><header class="sgc-print-brand-header"><div><strong>SMART GARMENT CONTROL SYSTEM</strong><span>GARMENT MANAGEMENT · PRODUCTION · SALES · STOCK</span></div><em>LAUNCHED BY<br>CLICKPAY DIGITAL</em></header><h1 style="font-size:18pt;margin:0 0 12px;color:var(--text,#171b25)">'+safeTitle+'</h1>'+clone.outerHTML+'</main><\/body><\/html>';
+    const doc='<!doctype html><html class="'+String(document.documentElement.className||'').replace(/["&<>]/g,'')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title>'+styles+'<style>'+css+'</style></head><body class="'+bodyClass+'"><main id="sgcPrintRoot"><header class="sgc-print-brand-header"><div><strong>SMART GARMENT CONTROL SYSTEM</strong><span>GARMENT MANAGEMENT · PRODUCTION · SALES · STOCK</span></div><em>LAUNCHED BY<br>CLICKPAY DIGITAL</em></header><h1 style="font-size:18pt;margin:0 0 12px;color:var(--text,#171b25)">'+safeTitle+'</h1>'+clone.outerHTML+'</main></body></html>';
     const frame=document.createElement('iframe');
     frame.setAttribute('title','Print preview');
     frame.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;z-index:-1';
@@ -7047,7 +7173,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
    const title=source.querySelector('h1,h2,h3')?.textContent?.trim()||'Garment Report';
    const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');
    const css=`html,body{margin:0;padding:0;font-family:Arial,sans-serif;color:#111;background:#fff}body{padding:10mm}#printRoot{width:100%}.page{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important}.page *{visibility:visible!important;color:#111!important;box-shadow:none!important;text-shadow:none!important}.page table{width:100%!important;min-width:0!important;border-collapse:collapse!important}.page th,.page td{border:1px solid #777!important;padding:6px!important;font-size:9pt!important;white-space:normal!important}.page .table-wrap{overflow:visible!important}.no-print,button,.btn{display:none!important}@page{size:auto;margin:10mm}`;
-   const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot"><h1>'+esc(title)+'</h1>'+clone.outerHTML+'</main><\/body><\/html>';
+   const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot"><h1>'+esc(title)+'</h1>'+clone.outerHTML+'</main></body></html>';
    // A direct user gesture opens the system print sheet on mobile; Save as PDF is then available.
    const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል። የብራውዘር ፖፕ-አፕ ፍቃድ ይፍቀዱ።','Print window was blocked. Allow pop-ups for this app.'));return;}
    activePrintWindow=w;w.onload=()=>setTimeout(()=>{try{w.focus();w.print();}catch(e){console.error('Print failed',e);}},350);w.document.open();w.document.write(html);w.document.close();
@@ -7184,7 +7310,7 @@ body.dark-theme #sgcFabricProfitPanel .sgc-fabric-profit-note{background:#20394e
  function scrubPrintSource(){
    // Keep company identity on screen only; remove GitHub URLs and all hyperlinks from printable clones.
    const old=window.printServiceReport;
-   if(typeof old==='function'&&!old.__sgcNoGithub){const wrapped=function(pageId){const src=$(pageId);if(!src)return old.apply(this,arguments);const clone=src.cloneNode(true);clone.querySelectorAll('.no-print,.service-report-tools,button,.btn,.toolbar,.modal,.modal-backdrop,.sgc-screen-brand-header,a').forEach(x=>x.remove());clone.querySelectorAll('[href]').forEach(x=>x.removeAttribute('href'));clone.querySelectorAll('*').forEach(el=>{for(const node of [...el.childNodes])if(node.nodeType===Node.TEXT_NODE&&/github\.io|github\.com|https?:\/\//i.test(node.textContent))node.textContent=node.textContent.replace(/https?:\/\/[^\s<]+/gi,'').replace(/github\.io[^\s<]*/gi,'');});const title=src.querySelector('h1,h2,h3')?.textContent?.trim()||'Garment Report';const css='html,body{margin:0;padding:0;font-family:Arial,sans-serif;color:#111;background:#fff}body{padding:10mm}#printRoot{width:100%}.page{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important}.page *{visibility:visible!important;color:#111!important;box-shadow:none!important;text-shadow:none!important}.page table{width:100%!important;min-width:0!important;border-collapse:collapse!important}.page th,.page td{border:1px solid #777!important;padding:6px!important;font-size:9pt!important;white-space:normal!important}.page .table-wrap{overflow:visible!important}.no-print,button,.btn,a{display:none!important}@page{size:auto;margin:10mm}';const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል።','Print window was blocked.'));return;}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot"><h1>'+esc(title)+'</h1>'+clone.outerHTML+'</main><\/body><\/html>');w.document.close();w.onload=()=>setTimeout(()=>{w.focus();w.print();},300);};wrapped.__sgcNoGithub=true;window.printServiceReport=wrapped;}
+   if(typeof old==='function'&&!old.__sgcNoGithub){const wrapped=function(pageId){const src=$(pageId);if(!src)return old.apply(this,arguments);const clone=src.cloneNode(true);clone.querySelectorAll('.no-print,.service-report-tools,button,.btn,.toolbar,.modal,.modal-backdrop,.sgc-screen-brand-header,a').forEach(x=>x.remove());clone.querySelectorAll('[href]').forEach(x=>x.removeAttribute('href'));clone.querySelectorAll('*').forEach(el=>{for(const node of [...el.childNodes])if(node.nodeType===Node.TEXT_NODE&&/github\.io|github\.com|https?:\/\//i.test(node.textContent))node.textContent=node.textContent.replace(/https?:\/\/[^\s<]+/gi,'').replace(/github\.io[^\s<]*/gi,'');});const title=src.querySelector('h1,h2,h3')?.textContent?.trim()||'Garment Report';const css='html,body{margin:0;padding:0;font-family:Arial,sans-serif;color:#111;background:#fff}body{padding:10mm}#printRoot{width:100%}.page{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important}.page *{visibility:visible!important;color:#111!important;box-shadow:none!important;text-shadow:none!important}.page table{width:100%!important;min-width:0!important;border-collapse:collapse!important}.page th,.page td{border:1px solid #777!important;padding:6px!important;font-size:9pt!important;white-space:normal!important}.page .table-wrap{overflow:visible!important}.no-print,button,.btn,a{display:none!important}@page{size:auto;margin:10mm}';const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል።','Print window was blocked.'));return;}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot"><h1>'+esc(title)+'</h1>'+clone.outerHTML+'</main></body></html>');w.document.close();w.onload=()=>setTimeout(()=>{w.focus();w.print();},300);};wrapped.__sgcNoGithub=true;window.printServiceReport=wrapped;}
  }
  function refresh(){try{renderFinance();applyPackages();addPagePrintButtons();scrubPrintSource();}catch(e){console.warn('Package/finance/print refinement',e);}}
  const oldSave=window.saveSystemState;if(typeof oldSave==='function'&&!oldSave.__sgcPackageFinanceWrapped){const f=function(){const r=oldSave.apply(this,arguments);setTimeout(refresh,0);return r;};f.__sgcPackageFinanceWrapped=true;window.saveSystemState=f;}
@@ -7588,7 +7714,7 @@ window.sgcRefreshRequestedFixes=refresh;
    const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');
    const brand='<header class="sgc-print-brand-header"><strong>SMART GARMENT CONTROL SYSTEM</strong><span>GARMENT MANAGEMENT · PRODUCTION · SALES · STOCK</span><em>LAUNCHED BY CLICKPAY DIGITAL</em></header>';
    const css=`*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff!important;color:#263442!important;font-family:Arial,sans-serif}body{padding:10mm}#printRoot{width:100%}#printRoot *{color:#263442!important;text-shadow:none!important;box-shadow:none!important;background-color:transparent!important}#printRoot .sgc-print-brand-header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#243d55!important;color:#fff!important;padding:14px 18px;border-radius:8px;margin-bottom:16px}#printRoot .sgc-print-brand-header *{color:#fff!important}#printRoot .panel,#printRoot .card,#printRoot .stat,#printRoot .sgc-summary-item,#printRoot .sgc-pro-kpi{background:#fff!important;border:1px solid #cbd3dc!important}#printRoot small,#printRoot .muted{color:#536273!important}#printRoot table{width:100%!important;border-collapse:collapse!important;background:#fff!important}#printRoot th,#printRoot td{border:1px solid #aeb9c5!important;padding:6px!important;font-size:9pt!important;color:#263442!important;background:#fff!important;white-space:normal!important}#printRoot th{background:#eaf0f5!important}@page{size:auto;margin:10mm}`;
-   const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title.replace(/[<>]/g,'')+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot">'+brand+'<h1>'+title.replace(/[<>]/g,'')+'</h1>'+clone.outerHTML+'</main><\/body><\/html>';
+   const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title.replace(/[<>]/g,'')+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot">'+brand+'<h1>'+title.replace(/[<>]/g,'')+'</h1>'+clone.outerHTML+'</main></body></html>';
    const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል። ፖፕ-አፕ ፍቃድ ይፍቀዱ።','Print window blocked. Allow pop-ups.'));return;}
    w.document.open();w.document.write(html);w.document.close();w.onload=()=>setTimeout(()=>{try{w.focus();w.print();}catch(e){console.error(e);}},300);
  };
@@ -7676,7 +7802,7 @@ window.sgcRefreshRequestedFixes=refresh;
   const brand='<header class="sgc-print-brand-header"><strong>SMART GARMENT CONTROL SYSTEM</strong><span>GARMENT MANAGEMENT · PRODUCTION · SALES · STOCK</span><em>LAUNCHED BY CLICKPAY DIGITAL</em></header>';
   const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');
   const css=`*{box-sizing:border-box!important}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#263442!important;font-family:Arial,sans-serif!important}body{padding:10mm!important}#printRoot{width:100%;background:#fff!important;color:#263442!important}#printRoot *{color:#263442!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;-webkit-print-color-adjust:economy!important;print-color-adjust:economy!important}#printRoot .sgc-print-brand-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#243d55!important;background-image:linear-gradient(120deg,#243d55,#365875)!important;color:#fff!important;padding:14px 18px!important;border-radius:8px!important;margin-bottom:16px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}#printRoot .sgc-print-brand-header *{color:#fff!important;background:transparent!important}#printRoot h1,#printRoot h2,#printRoot h3,#printRoot p,#printRoot small,#printRoot label,#printRoot td,#printRoot th{color:#263442!important}#printRoot .panel,#printRoot .card,#printRoot .stat,#printRoot .sgc-summary-item,#printRoot .sgc-pro-kpi,#printRoot .sgc-flow-kpi{background:#fff!important;border:1px solid #cbd3dc!important}#printRoot table{width:100%!important;min-width:0!important;border-collapse:collapse!important;background:#fff!important}#printRoot th,#printRoot td{border:1px solid #aeb9c5!important;padding:6px!important;font-size:9pt!important;color:#263442!important;background:#fff!important;white-space:normal!important}#printRoot th{background:#eaf0f5!important}#printRoot .muted,#printRoot small{color:#536273!important}@page{size:auto;margin:10mm}`;
-  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot">'+brand+'<h1>'+esc(title)+'</h1>'+clone.outerHTML+'</main><\/body><\/html>';
+  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot">'+brand+'<h1>'+esc(title)+'</h1>'+clone.outerHTML+'</main></body></html>';
   const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል። ፖፕ-አፕ ፍቃድ ይፍቀዱ።','Print window blocked. Allow pop-ups.'));return;}w.document.open();w.document.write(html);w.document.close();w.onload=()=>setTimeout(()=>{try{w.focus();w.print();}catch(e){console.error(e);}},350);
  };
  function refresh(){try{renderSewing();renderPacking();}catch(e){console.warn('SGC final packed/print refresh',e);}}
@@ -7702,155 +7828,6 @@ window.sgcRefreshRequestedFixes=refresh;
   p,span,strong,b,small,label,em,div,li,h1,h2,h3,h4 { text-shadow:none!important; }
 }
 </style>
-<script id="sgc-final-authoritative-fix">
-(function(){
- 'use strict';
- const $=id=>document.getElementById(id), S=()=>window.appState||{};
- const arr=x=>Array.isArray(x)?x:[], n=x=>{const v=Number(x);return Number.isFinite(v)?v:0;};
- const L=(am,en)=>String(window.currentLang||'am').toLowerCase()==='en'?en:am;
- const money=x=>n(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
- const qty=x=>n(x).toLocaleString(undefined,{maximumFractionDigits:2});
- const products=()=>arr(S().products), sewing=()=>arr(S().sewing);
- // Seed/legacy rows are excluded: a real packing transaction is the ONLY source of packed quantity/value.
- const packing=()=>arr(S().packingRecords).filter(x=>x&&!x.seed);
- const productFor=r=>products().find(p=>String(p.id)===String(r.productId))||products().find(p=>String(p.name||'')===String(r.productName||''));
- const priceFor=(r,p)=>Math.max(0,n(r.unitPrice)||n(p?.unitPrice)||n(sewing().find(s=>String(s.id)===String(r.sewingId))?.unitPrice));
- function renderPackedSummary(){
-   const body=$('sgcPackingSummaryBody');
-   if(body){
-     const groups=new Map();
-     products().forEach(p=>{
-       const rows=sewing().filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
-       const packRows=packing().filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
-       const line=rows.reduce((a,r)=>a+Math.max(0,n(r.lineIn)),0);
-       const lineValue=rows.reduce((a,r)=>a+Math.max(0,n(r.lineIn))*priceFor(r,p),0);
-       const packed=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity)),0);
-       // Value is monetary only: actual packed qty multiplied by the product's unit price.
-       const packedValue=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity))*priceFor(r,p),0);
-       const sold=arr(S().sales).filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||r.name||'')===String(p.name||''))).reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity)),0);
-       const unsold=Math.max(0,packed-sold);
-       if(line||packed)groups.set(String(p.id),{p,line,lineValue,packed,unsold,category:rows.find(r=>r.category)?.category||p.category||'-'});
-     });
-     // Keep packing-only products visible even if their sewing record is no longer present.
-     packing().forEach(r=>{const p=productFor(r);if(!p&&!groups.has('orphan:'+String(r.productName||'-'))){const name=String(r.productName||'-');const rows=packing().filter(x=>String(x.productName||'-')===name);const packed=rows.reduce((a,x)=>a+Math.max(0,n(x.qty??x.quantity)),0);const packedValue=rows.reduce((a,x)=>a+Math.max(0,n(x.qty??x.quantity))*priceFor(x,null),0);const sold=arr(S().sales).filter(x=>String(x.productName||x.name||'')===name).reduce((a,x)=>a+Math.max(0,n(x.qty??x.quantity)),0);groups.set('orphan:'+name,{p:{name},line:0,lineValue:0,packed,unsold:Math.max(0,packed-sold),packedValue,category:'-'});}});
-     const table=body.closest('table'),head=table?.querySelector('thead tr');
-     if(head)head.innerHTML=[L('የምርት ስም','Product Name'),L('ካታጎሪ','Category'),L('ወደ ስፌት የገባ','Entered into Sewing'),L('የገባ ዋጋ','Line-in Value'),L('የታሸገ ብዛት','Packed Quantity'),L('ያልተሸገ ቀሪ','Unsold Remaining')].map(x=>'<th>'+x+'</th>').join('');
-     body.innerHTML=[...groups.values()].map(g=>`<tr><td><strong>${String(g.p.name||'-')}</strong></td><td>${String(g.category||'-')}</td><td>${qty(g.line)} pcs</td><td>${money(g.lineValue)}</td><td>${qty(g.packed)} pcs</td><td><strong>${qty(g.unsold)} pcs</strong></td></tr>`).join('')||`<tr><td colspan="6">${L('እስካሁን ወደ ስፌት የገባ መረጃ የለም።','No sewing or packing records yet.')}</td></tr>`;
-   }
-   const packRows=packing();
-   const packedQty=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity)),0);
-   const packedValue=packRows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity))*priceFor(r,productFor(r)),0);
-   if($('sgcPackedTotal'))$('sgcPackedTotal').textContent=qty(packedQty)+' pcs';
-   if($('sgcPackedValueTotal'))$('sgcPackedValueTotal').textContent=money(packedValue);
- }
- function refresh(){try{renderPackedSummary();const rows=packing();const packedQty=rows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity)),0);const packedValue=rows.reduce((a,r)=>a+Math.max(0,n(r.qty??r.quantity))*priceFor(r,productFor(r)),0);['page-stock','page-products','page-sales','page-production'].forEach(id=>{const page=$(id);if(!page)return;page.querySelectorAll('.sgc-packed-qty').forEach(el=>el.textContent=qty(packedQty)+' pcs');page.querySelectorAll('.sgc-packed-value').forEach(el=>el.textContent=money(packedValue));page.querySelectorAll('.sgc-total-packed-qty').forEach(el=>el.textContent=qty(packedQty)+' pcs');page.querySelectorAll('.sgc-total-packed-value').forEach(el=>el.textContent=(String(window.currentLang||'am').toLowerCase()==='en'?'Total value: ':'ጠቅላላ ዋጋ፦ ')+money(packedValue));});}catch(e){console.warn('SGC final packed value update',e);}}
- // Wrap renderers so their older calculations cannot leave stale line-in/completed values on screen.
- ['sgcRenderPackingAndFinished','sgcRenderSewing','renderAllComponents'].forEach(name=>{
-   const old=window[name];if(typeof old!=='function'||old.__sgcAuthoritativePacked)return;
-   const wrapped=function(){const result=old.apply(this,arguments);setTimeout(refresh,0);return result;};wrapped.__sgcAuthoritativePacked=true;window[name]=wrapped;
- });
- const oldSave=window.saveSystemState;if(typeof oldSave==='function'&&!oldSave.__sgcAuthoritativePacked){const wrapped=function(){const result=oldSave.apply(this,arguments);setTimeout(refresh,0);return result;};wrapped.__sgcAuthoritativePacked=true;window.saveSystemState=wrapped;}
- const oldPrint=window.printServiceReport;
- window.printServiceReport=function(pageId){
-   const source=$(pageId);if(!source){if(typeof oldPrint==='function')return oldPrint.apply(this,arguments);return;}
-   refresh();
-   const clone=source.cloneNode(true),src=source.querySelectorAll('input,select,textarea'),dst=clone.querySelectorAll('input,select,textarea');
-   src.forEach((el,i)=>{const d=dst[i];if(!d)return;if(el.tagName==='SELECT'){d.value=el.value;[...d.options].forEach((o,j)=>{if(el.options[j]?.selected)o.setAttribute('selected','selected');else o.removeAttribute('selected');});}else if(el.type==='checkbox'||el.type==='radio'){d.checked=el.checked;if(el.checked)d.setAttribute('checked','checked');else d.removeAttribute('checked');}else{d.value=el.value;d.setAttribute('value',el.value||'');}});
-   // Remove controls only; retain all report text and data from every module/page.
-   clone.querySelectorAll('.no-print,button,.btn,.toolbar,.modal,.modal-backdrop,.sgc-screen-brand-header,.sgc-page-print-action').forEach(x=>x.remove());
-   clone.querySelectorAll('a').forEach(x=>{x.removeAttribute('href');x.removeAttribute('target');});
-   const title=(source.querySelector('h1,h2,h3')?.textContent||'Garment Report').trim().replace(/[<>]/g,'');
-   const brand='<header class="sgc-print-brand-header"><strong>SMART GARMENT CONTROL SYSTEM</strong><span>GARMENT MANAGEMENT · PRODUCTION · SALES · STOCK</span><em>LAUNCHED BY CLICKPAY DIGITAL</em></header>';
-   const styles=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join('\n');
-   const css=`*{box-sizing:border-box!important}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#263442!important;font-family:Arial,sans-serif!important}body{padding:10mm!important}#printRoot{width:100%;background:#fff!important;color:#263442!important}#printRoot *{color:#263442!important;text-shadow:none!important;box-shadow:none!important;background-image:none!important;visibility:visible!important;opacity:1!important}#printRoot .sgc-print-brand-header{display:flex!important;align-items:center;justify-content:space-between;gap:12px;background:#24445f!important;color:#fff!important;padding:14px 18px!important;border-radius:8px!important;margin-bottom:16px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}#printRoot .sgc-print-brand-header *{color:#fff!important;background:transparent!important}#printRoot .panel,#printRoot .card,#printRoot .stat,#printRoot .sgc-flow-card,#printRoot .sgc-flow-kpi,#printRoot .sgc-pro-kpi,#printRoot .sgc-finance-kpi,#printRoot .sgc-summary-item,#printRoot .sgc-dash-kpi,#printRoot .sgc-dashboard-wide,#printRoot .sgc-result-box,#printRoot .result-box,#printRoot #sgcCutRemainingPanel{background:#f1f5f9!important;background-color:#f1f5f9!important;color:#263442!important;border:1px solid #cbd5e1!important;border-radius:8px!important}#printRoot .notice,#printRoot .sgc-dash-note{background:#e8f3ed!important;color:#24543b!important;border:1px solid #b9d8c5!important}#printRoot h1,#printRoot h2,#printRoot h3,#printRoot h4,#printRoot p,#printRoot small,#printRoot label,#printRoot td,#printRoot th,#printRoot span,#printRoot strong,#printRoot b,#printRoot li{color:#263442!important}#printRoot small,#printRoot .muted,#printRoot em{color:#526273!important}#printRoot table{width:100%!important;min-width:0!important;border-collapse:collapse!important;background:#fff!important}#printRoot th,#printRoot td{border:1px solid #b8c4d0!important;padding:6px!important;font-size:9pt!important;white-space:normal!important}#printRoot th{background:#e2eaf2!important;color:#1e293b!important}#printRoot td{background:#fff!important;color:#263442!important}#printRoot .page{display:block!important;visibility:visible!important;opacity:1!important}#printRoot .no-print,#printRoot button,#printRoot .btn{display:none!important}@page{size:auto;margin:10mm}@media print{html,body{background:#fff!important;color:#263442!important}.panel,.card,.stat,.sgc-flow-card,.sgc-flow-kpi,.sgc-pro-kpi,.sgc-finance-kpi,.sgc-summary-item,.sgc-dash-kpi{break-inside:avoid;background:#f1f5f9!important;color:#263442!important}}`;
-   const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+styles+'<style>'+css+'</style></head><body><main id="printRoot">'+brand+'<h1>'+title+'</h1>'+clone.outerHTML+'</main><\\/body><\\/html>';
-   const w=window.open('','_blank');if(!w){alert(L('ፕሪንት መክፈቻ ታግዷል። ፖፕ-አፕ ፍቃድ ይፍቀዱ።','Print window blocked. Allow pop-ups.'));return;}
-   w.document.open();w.document.write(html);w.document.close();w.onload=()=>setTimeout(()=>{try{w.focus();w.print();}catch(e){console.error(e);}},350);
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,400));else setTimeout(refresh,400);
- window.sgcRefreshPackedValues=refresh;
-})();
-</script>
-
-<!-- SGC FINAL THEME CONTRAST FIX: keep every label, value and table cell readable in both themes. -->
-<style id="sgc-final-universal-theme-contrast-fix">
-/* App content: consistent readable foregrounds in light mode. */
-.content{color:#172b3a!important;color-scheme:light}
-.content h1,.content h2,.content h3,.content h4,.content h5,.content h6,
-.content p,.content label,.content small,.content span,.content strong,.content b,
-.content em,.content li,.content dt,.content dd,.content legend,.content summary,
-.content th,.content td,.content caption{ text-shadow:none!important; }
-.content h1,.content h2,.content h3,.content h4,.content h5,.content h6,
-.content p,.content label,.content span,.content strong,.content b,
-.content li,.content dt,.content dd,.content legend,.content summary,
-.content th,.content td,.content caption{color:#172b3a}
-.content .muted,.content .small,.content small,.content .hint,.content .panel-sub,
-.content .stat-note,.content .field .hint{color:#526879!important}
-.content input,.content select,.content textarea{background:#fff!important;color:#172b3a!important;border-color:#cbd8e1!important}
-.content input::placeholder,.content textarea::placeholder{color:#657989!important;opacity:1!important}
-.content select option{background:#fff!important;color:#172b3a!important}
-.content table,.content thead,.content tbody,.content tr,.content th,.content td,
-.content .table-wrap{background:#fff!important;color:#172b3a!important}
-.content th{font-weight:800!important;color:#17495a!important;background:#eaf3f5!important}
-.content td{font-weight:600!important;color:#263b49!important}
-.content .table-wrap{border-color:#cbd8e1!important}
-.content th,.content td{border-color:#d6e0e7!important}
-
-/* Dark mode: override older white-table/white-card patches and all low-contrast inherited text. */
-body.dark-theme .content{color:#f1f7fa!important;color-scheme:dark}
-body.dark-theme .content h1,body.dark-theme .content h2,body.dark-theme .content h3,
-body.dark-theme .content h4,body.dark-theme .content h5,body.dark-theme .content h6,
-body.dark-theme .content p,body.dark-theme .content label,body.dark-theme .content span,
-body.dark-theme .content strong,body.dark-theme .content b,body.dark-theme .content em,
-body.dark-theme .content li,body.dark-theme .content dt,body.dark-theme .content dd,
-body.dark-theme .content legend,body.dark-theme .content summary,
-body.dark-theme .content th,body.dark-theme .content td,
-body.dark-theme .content caption{color:#f1f7fa!important;text-shadow:none!important}
-body.dark-theme .content .muted,body.dark-theme .content .small,
-body.dark-theme .content small,body.dark-theme .content .hint,
-body.dark-theme .content .panel-sub,body.dark-theme .content .stat-note,
-body.dark-theme .content .field .hint{color:#b8cbd5!important}
-body.dark-theme .content .panel,body.dark-theme .content .stat,
-body.dark-theme .content .result-box,body.dark-theme .content .calc,
-body.dark-theme .content .quick-card,body.dark-theme .content .sgc-pro-panel,
-body.dark-theme .content .sgc-pro-kpi,body.dark-theme .content .sgc-flow-card,
-body.dark-theme .content .sgc-flow-kpi,body.dark-theme .content .sgc-finance-kpi,
-body.dark-theme .content .sgc-summary-item,body.dark-theme .content .sgc-dash-kpi,
-body.dark-theme .content .sgc-dashboard-wide,body.dark-theme .content [class*="card"],
-body.dark-theme .content [class*="kpi"],body.dark-theme .content [class*="summary-item"]{
-  background:#172b3a!important;background-image:none!important;color:#f1f7fa!important;
-  border-color:#365365!important;
-}
-body.dark-theme .content input,body.dark-theme .content select,
-body.dark-theme .content textarea{background:#101f2b!important;color:#f1f7fa!important;border-color:#456174!important}
-body.dark-theme .content input::placeholder,body.dark-theme .content textarea::placeholder{color:#a9bdc9!important;opacity:1!important}
-body.dark-theme .content select option{background:#172b3a!important;color:#f1f7fa!important}
-body.dark-theme .content table,body.dark-theme .content thead,
-body.dark-theme .content tbody,body.dark-theme .content tr,
-body.dark-theme .content .table-wrap{background:#142635!important;color:#f1f7fa!important}
-body.dark-theme .content th{background:#203d50!important;color:#bff2ec!important;font-weight:850!important}
-body.dark-theme .content td{background:#172e3e!important;color:#f1f7fa!important;font-weight:600!important}
-body.dark-theme .content th,body.dark-theme .content td{border-color:#365365!important}
-body.dark-theme .content .table-wrap{border-color:#365365!important}
-body.dark-theme .content tbody tr:hover td{background:#244357!important;color:#fff!important}
-/* Keep action/status colors legible rather than allowing dark text on dark controls. */
-body.dark-theme .content .btn,body.dark-theme .content button:not(.primary):not(.orange){color:#f1f7fa!important}
-body.dark-theme .content .primary,body.dark-theme .content .orange{color:#102b39!important}
-body.dark-theme .content .badge{color:#174b38!important;background:#d9f2e4!important}
-body.dark-theme .content .badge.warn{color:#684b12!important;background:#ffedc2!important}
-body.dark-theme .content .badge.bad{color:#8b2028!important;background:#ffe0e2!important}
-body.dark-theme .content .badge.neutral{color:#354454!important;background:#e4eaf0!important}
-/* Non-content portal and fixed navigation retain their own designed palettes. */
-@media print{
-  html,body,body.dark-theme{background:#fff!important;color:#172b3a!important;color-scheme:light!important}
-  .content,.content *{color:#172b3a!important;text-shadow:none!important}
-  .content .muted,.content small{color:#526879!important}
-  .content table,.content thead,.content tbody,.content tr,.content th,.content td,
-  .content .table-wrap{background:#fff!important;color:#172b3a!important}
-  .content th{background:#eaf3f5!important;font-weight:800!important}
-}
-</style>
-
 
 
 
@@ -7861,114 +7838,472 @@ body.dark-theme .content .badge.neutral{color:#354454!important;background:#e4ea
 </style>
 
 
-<script id="sgc-remove-circled-packing-columns">
-/* Remove only the three columns circled in the Packed Product summary table. */
-(function(){
-  const targetId='sgcPackingSummaryBody';
-  const isTarget=(text)=>{
-    const t=String(text||'').replace(/\s+/g,' ').trim();
-    return /^(የታሸገ\s*ብዛት|Packed\s*Quantity)$/i.test(t)
-      || /^(የታሸገ\s*ዋጋ|Packed\s*Value)$/i.test(t)
-      || /^(ቀሪ\s*ስፌት\s*ላይ\s*ያለ\s*ዋጋ|ቀሪ\s*ዋጋ|Remaining\s*Sewing\s*Value|Remaining\s*Value)$/i.test(t);
-  };
-  function apply(){
-    const body=document.getElementById(targetId);
-    const table=body&&body.closest('table');
-    if(!table)return;
-    const head=table.querySelector('thead tr');
-    if(!head)return;
-    const ths=Array.from(head.children);
-    const detected=ths.map((th,i)=>isTarget(th.textContent)?i:-1).filter(i=>i>=0);
-    if(detected.length){
-      table.dataset.sgcRemovedPackingColumns=detected.join(',');
-    }
-    const indexes=(table.dataset.sgcRemovedPackingColumns||'').split(',').map(Number).filter(Number.isInteger).sort((a,b)=>b-a);
-    if(!indexes.length)return;
-    indexes.forEach(i=>{
-      if(head.children[i])head.children[i].remove();
-      Array.from(body.rows).forEach(row=>{
-        const cell=row.children[i];
-        if(cell)cell.remove();
-        else if(row.children.length===1 && row.children[0].hasAttribute('colspan')){
-          const span=Number(row.children[0].getAttribute('colspan'));
-          if(span>indexes.length)row.children[0].setAttribute('colspan',String(span-indexes.length));
-        }
-      });
-    });
-  }
-  let tableObserver=null, observedTable=null;
-  function attach(){
-    const body=document.getElementById(targetId),table=body&&body.closest('table');
-    if(table&&table!==observedTable){
-      if(tableObserver)tableObserver.disconnect();
-      observedTable=table;
-      tableObserver=new MutationObserver(()=>apply());
-      tableObserver.observe(table,{childList:true,subtree:true});
-    }
-    apply();
-  }
-  const pageObserver=new MutationObserver(attach);
-  function start(){
-    if(document.body)pageObserver.observe(document.body,{childList:true,subtree:true});
-    attach(); // MutationObserver handles future table changes without a permanent polling timer.
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>
 
-
-<!-- CLICKPAYE SAFE OPTIMIZATION PATCH: security, backup/recovery, validation and performance. -->
-<script id="clickpaye-safe-optimization-patch">
+<script id="sgc-user-requested-packing-products-fix">
 (function(){
   'use strict';
-  const STORE_KEY='clickpaye_garment_platinum_state';
-  const $=id=>document.getElementById(id);
-  const text=(v)=>String(v===null||v===undefined?'':v);
-  const money=(v)=>{const n=Number(v);return Number.isFinite(n)?n.toFixed(2):'0.00';};
-  const cell=(tr,value)=>{const td=document.createElement('td');td.textContent=text(value);tr.appendChild(td);return td;};
-  const actionCell=(tr,id,handler)=>{const td=document.createElement('td');const b=document.createElement('button');b.type='button';b.className='btn sm danger';b.textContent='🗑️';b.setAttribute('aria-label','Delete record');b.addEventListener('click',()=>handler(id));td.appendChild(b);tr.appendChild(td);};
+  const $ = id => document.getElementById(id);
+  const state = () => (typeof appState !== 'undefined' ? appState : (window.appState || {}));
+  const arr = key => Array.isArray(state()[key]) ? state()[key] : [];
+  const num = v => { const x=Number(v); return Number.isFinite(x)?x:0; };
+  const fmt = v => num(v).toLocaleString(undefined,{maximumFractionDigits:2});
+  const money = v => num(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
+  const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tr = (am,en) => String(window.currentLang||'am').toLowerCase()==='en' ? en : am;
 
-  // 1) Prevent user-entered names/addresses from being interpreted as HTML in core directory tables.
-  window.renderProductsTable=function(){const body=$('productsTableBody');if(!body)return;body.replaceChildren();(appState.products||[]).forEach(p=>{const tr=document.createElement('tr');cell(tr,p.name);cell(tr,p.category);cell(tr,money(p.unitPrice)+' ETB');actionCell(tr,p.id,window.deleteProduct);body.appendChild(tr);});};
-  window.renderCustomersTable=function(){const body=$('customersTableBody');if(!body)return;body.replaceChildren();(appState.customers||[]).forEach(c=>{const tr=document.createElement('tr');cell(tr,c.name);cell(tr,c.phone);cell(tr,c.address);actionCell(tr,c.id,window.deleteCustomer);body.appendChild(tr);});};
-  window.renderSuppliersTable=function(){const body=$('suppliersTableBody');if(!body)return;body.replaceChildren();(appState.suppliers||[]).forEach(s=>{const tr=document.createElement('tr');cell(tr,s.name);cell(tr,s.phone);cell(tr,s.material);cell(tr,s.address);actionCell(tr,s.id,window.deleteSupplier);body.appendChild(tr);});};
-  window.renderEmployeesTable=function(){const body=$('employeesTableBody');if(!body)return;body.replaceChildren();(appState.employees||[]).forEach(e=>{const tr=document.createElement('tr');cell(tr,e.name);cell(tr,e.phone);cell(tr,e.role);cell(tr,e.payCycle);cell(tr,money(e.salary)+' ETB');actionCell(tr,e.id,window.deleteEmployee);body.appendChild(tr);});};
+  function findProduct(row){
+    const ps=arr('products');
+    return ps.find(p=>row && row.productId!=null && String(p.id)===String(row.productId))
+      || ps.find(p=>row && String(p.name||'')===String(row.productName||''));
+  }
+  function renderPackingSummaryClean(){
+    const body=$('sgcPackingSummaryBody');
+    if(!body)return;
+    const sewing=arr('sewing');
+    const packs=arr('packingRecords');
+    const products=arr('products');
+    const groups=new Map();
+    products.forEach(p=>{
+      const rows=sewing.filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
+      const packRows=packs.filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));
+      const line=rows.reduce((a,r)=>a+Math.max(0,num(r.lineIn)),0);
+      const lineValue=rows.reduce((a,r)=>a+Math.max(0,num(r.lineIn))*Math.max(0,num(r.unitPrice)||num(p.unitPrice)),0);
+      const packed=packRows.reduce((a,r)=>a+Math.max(0,num(r.qty??r.quantity)),0);
+      const packedValue=packRows.reduce((a,r)=>a+Math.max(0,num(r.qty??r.quantity))*Math.max(0,num(r.unitPrice)||num(p.unitPrice)),0);
+      if(line||packed)groups.set(String(p.id),{name:p.name,category:p.category||'-',line,lineValue,packed,packedValue});
+    });
+    // Preserve packing records whose product definition was later removed.
+    packs.forEach(r=>{
+      const p=findProduct(r);
+      if(p)return;
+      const name=String(r.productName||'-'),key='orphan:'+name;
+      if(!groups.has(key)){
+        const rows=packs.filter(x=>String(x.productName||'-')===name);
+        const packed=rows.reduce((a,x)=>a+Math.max(0,num(x.qty??x.quantity)),0);
+        const packedValue=rows.reduce((a,x)=>a+Math.max(0,num(x.qty??x.quantity))*Math.max(0,num(x.unitPrice)),0);
+        groups.set(key,{name,category:'-',line:0,lineValue:0,packed,packedValue});
+      }
+    });
+    const data=[...groups.values()].map(g=>({...g,remaining:Math.max(0,g.line-g.packed),remainingValue:Math.max(0,g.lineValue-g.packedValue)}));
+    const table=body.closest('table');
+    const head=table?.querySelector('thead tr');
+    if(head)head.innerHTML=[
+      tr('የምርት ስም','Product Name'),
+      tr('ካታጎሪ','Category'),
+      tr('ወደ መስመር የገባ ብዛት','Quantity Entered into Line'),
+      tr('ወደ መስመር የገባ ዋጋ','Value Entered into Line'),
+      tr('የታሸገ ብዛት','Packed Quantity'),
+      tr('የታሸገ ዋጋ','Packed Value'),
+      tr('ቀሪ የስፌት ብዛት','Remaining Sewing Quantity'),
+      tr('ቀሪ የስፌት ዋጋ','Remaining Sewing Value')
+    ].map(x=>'<th>'+x+'</th>').join('');
+    body.innerHTML=data.map(g=>`<tr>
+      <td><strong>${esc(g.name)}</strong></td><td>${esc(g.category)}</td>
+      <td>${fmt(g.line)} pcs</td><td>${money(g.lineValue)}</td>
+      <td><strong>${fmt(g.packed)} pcs</strong></td><td><strong>${money(g.packedValue)}</strong></td>
+      <td>${fmt(g.remaining)} pcs</td><td>${money(g.remainingValue)}</td>
+    </tr>`).join('') || `<tr><td colspan="8">${tr('እስካሁን የስፌት ወይም የማሸጊያ መረጃ የለም።','No sewing or packing records yet.')}</td></tr>`;
 
-  // JSON backup/restore controls intentionally omitted as requested.
-
-  // 4) Gracefully report storage quota/private-mode failures rather than silently losing saves.
-  if(typeof window.saveSystemState==='function'&&!window.saveSystemState.__cpSafeWrapped){
-    const originalSave=window.saveSystemState;
-    const safeSave=function(){try{return originalSave.apply(this,arguments);}catch(err){console.error('Unable to save application data',err);if(typeof showToast==='function')showToast('⚠️ Save failed: device storage may be full. Free device storage and try again.');return false;}};
-    safeSave.__cpSafeWrapped=true;window.saveSystemState=safeSave;
+    // The table is the single source of detail; remove the repeated KPI cards above it.
+    const page=$('page-packing');
+    const kpis=page?.querySelector('.sgc-flow-grid');
+    if(kpis)kpis.remove();
+    const totalLine=data.reduce((a,g)=>a+g.line,0);
+    const totalLineValue=data.reduce((a,g)=>a+g.lineValue,0);
+    const totalPacked=data.reduce((a,g)=>a+g.packed,0);
+    const totalPackedValue=data.reduce((a,g)=>a+g.packedValue,0);
+    if($('sgcLineInTotal'))$('sgcLineInTotal').textContent=fmt(totalLine)+' pcs';
+    if($('sgcLineInValue'))$('sgcLineInValue').textContent=money(totalLineValue);
+    if($('sgcPackedTotal'))$('sgcPackedTotal').textContent=fmt(totalPacked)+' pcs';
+    if($('sgcPackedValueTotal'))$('sgcPackedValueTotal').textContent=money(totalPackedValue);
   }
 
-  // 6) Reject invalid quantities/prices before they can alter inventory or financial totals.
-  function numericField(id){const el=$(id);return el?Number(el.value):NaN;}
-  function validPositive(id,label){const n=numericField(id);if(!Number.isFinite(n)||n<=0){alert(label+' must be greater than zero.');$(id)?.focus();return false;}return true;}
-  function validNonNegative(id,label){const n=numericField(id);if(!Number.isFinite(n)||n<0){alert(label+' must be zero or greater.');$(id)?.focus();return false;}return true;}
-  const originalProduction=window.saveProductionRecord;
-  if(typeof originalProduction==='function')window.saveProductionRecord=function(e){
-    if(!validPositive('prodQty','Production quantity')||!validPositive('prodStockQtyKg','Fabric used (Kg)')||!validNonNegative('prodExtraCost','Additional cost'))return false;
-    if(!($('prodProductId')?.value)||!($('prodStockId')?.value)){alert('Select both a product and a fabric stock item.');return false;}
-    return originalProduction.apply(this,arguments);
-  };
-  const originalSale=window.saveSaleRecord;
-  if(typeof originalSale==='function')window.saveSaleRecord=function(e){
-    if(!validPositive('saleQty','Sales quantity')||!validNonNegative('saleUnitPrice','Selling price')||!validNonNegative('saleUnitCost','Unit cost'))return false;
-    if(!($('saleProductId')?.value)){alert('Select a product before saving the sale.');return false;}
-    const q=numericField('saleQty'),p=numericField('saleUnitPrice'),c=numericField('saleUnitCost');
-    if(!Number.isFinite(q*p)||!Number.isFinite(q*c)){alert('The entered values are too large to calculate safely.');return false;}
-    return originalSale.apply(this,arguments);
-  };
-  const originalOrder=window.saveOrderItem;
-  if(typeof originalOrder==='function')window.saveOrderItem=function(e){
-    if(!validPositive('ordQty','Order quantity')||!validNonNegative('ordPrice','Order price')||!validNonNegative('ordCost','Order unit cost'))return false;
-    const q=numericField('ordQty'),p=numericField('ordPrice'),c=numericField('ordCost');
-    if(!Number.isFinite(q*p)||!Number.isFinite(q*c)){alert('The entered values are too large to calculate safely.');return false;}
-    return originalOrder.apply(this,arguments);
+  function renderProductsTableClean(){
+    const body=$('productsTableBody');
+    if(!body)return;
+    const products=arr('products'),production=arr('production'),sales=arr('sales');
+    body.innerHTML=products.map(p=>{
+      const produced=production.reduce((a,r)=>a+(String(r.productName||'')===String(p.name||'')?num(r.quantity):0),0);
+      const sold=sales.reduce((a,r)=>a+(String(r.productName||'')===String(p.name||'')?num(r.qty??r.quantity):0),0);
+      const left=Math.max(0,produced-sold);
+      const id=esc(p.id);
+      return `<tr>
+        <td>${esc(p.name)}</td><td>${esc(p.category||'-')}</td>
+        <td>${money(p.unitPrice)}</td><td>${fmt(produced)} pcs</td>
+        <td>${fmt(sold)} pcs</td><td><strong>${fmt(left)} pcs</strong></td>
+        <td class="sgc-product-actions">
+          <div class="sgc-product-action-group">
+            <button type="button" class="btn sm sgc-product-edit" onclick="openProductModal('${id}')">✏️ ${tr('ኤዲት','Edit')}</button>
+            <button type="button" class="btn sm danger sgc-product-delete" onclick="sgcDeleteProductSafely('${id}')">🗑️ ${tr('ድሌት','Delete')}</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  window.sgcDeleteProductSafely=function(id){
+    const p=arr('products').find(x=>String(x.id)===String(id));
+    if(!p)return;
+    const used=arr('production').some(x=>String(x.productName||'')===String(p.name))
+      ||arr('sales').some(x=>String(x.productName||'')===String(p.name))
+      ||arr('sewing').some(x=>String(x.productId||'')===String(id)||String(x.productName||'')===String(p.name))
+      ||arr('packingRecords').some(x=>String(x.productId||'')===String(id)||String(x.productName||'')===String(p.name));
+    if(used){if(typeof window.showToast==='function')window.showToast(tr('ይህ ምርት በሌሎች መዝገቦች ስለተጠቀመ መሰረዝ አይቻልም።','This product is linked to existing records and cannot be deleted.'));return;}
+    if(!window.confirm(tr('ይህን ምርት መሰረዝ ይፈልጋሉ?','Delete this product?')))return;
+    state().products=arr('products').filter(x=>String(x.id)!==String(id));
+    if(typeof window.saveSystemState==='function')window.saveSystemState();
+    renderProductsTableClean();
   };
 
-  // No JSON backup/restore controls are injected.
+  // Keep the existing product editor and save logic; only repair the listing/actions and refresh.
+  window.renderProductsTable=renderProductsTableClean;
+  if(typeof window.saveProductItem==='function'&&!window.saveProductItem.__sgcProductRefresh){
+    const oldSave=window.saveProductItem;
+    const wrappedSave=function(){
+      const result=oldSave.apply(this,arguments);
+      setTimeout(renderProductsTableClean,0);
+      return result;
+    };
+    wrappedSave.__sgcProductRefresh=true;
+    window.saveProductItem=wrappedSave;
+  }
+  window.sgcRenderPackingAndFinished=(function(old){
+    return function(){
+      const result=typeof old==='function'?old.apply(this,arguments):undefined;
+      try{renderPackingSummaryClean();}catch(e){console.error('Packing summary refresh:',e);}
+      return result;
+    };
+  })(window.sgcRenderPackingAndFinished);
+
+  const style=document.createElement('style');
+  style.id='sgc-user-requested-packing-products-style';
+  style.textContent=`
+    #page-packing .sgc-flow-card{width:100%;max-width:100%;grid-column:1/-1}
+    #page-packing .sgc-flow-table{width:100%;max-width:100%;overflow-x:auto}
+    #page-packing .sgc-flow-table table{width:100%;min-width:780px;border-collapse:collapse}
+    #page-packing .sgc-flow-table th,#page-packing .sgc-flow-table td{padding:12px 10px;vertical-align:middle;white-space:nowrap}
+    #productsTableBody .sgc-product-actions{min-width:175px;text-align:center;vertical-align:middle}
+    #productsTableBody .sgc-product-action-group{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap}
+    #productsTableBody .sgc-product-action-group .btn{width:auto!important;min-width:72px;white-space:nowrap!important}
+    @media(max-width:700px){#page-packing .sgc-flow-table table{min-width:780px}#productsTableBody .sgc-product-action-group{justify-content:flex-start}}
+  `;
+  document.head.appendChild(style);
+
+  function refresh(){
+    try{renderProductsTableClean();}catch(e){}
+    try{renderPackingSummaryClean();}catch(e){}
+  }
+  const oldSwitch=window.switchPage;
+  if(typeof oldSwitch==='function'&&!oldSwitch.__sgcRequestedFix){
+    const wrapped=function(){const r=oldSwitch.apply(this,arguments);setTimeout(refresh,40);return r;};
+    wrapped.__sgcRequestedFix=true;window.switchPage=wrapped;
+  }
+  const oldSave=window.saveSystemState;
+  if(typeof oldSave==='function'&&!oldSave.__sgcRequestedFix){
+    const wrapped=function(){const r=oldSave.apply(this,arguments);setTimeout(refresh,0);return r;};
+    wrapped.__sgcRequestedFix=true;window.saveSystemState=wrapped;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,100),{once:true});
+  else setTimeout(refresh,100);
 })();
 </script>
+
+
+
+<style id="cp-premium-executive-style-anchor"></style>
+<script id="cp-premium-executive-dashboard-patch">
+/* CLICKPAYE PREMIUM GARMENT DASHBOARD + REMAINING WORK VALUE PATCH */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const S=()=>window.appState||{};
+ const A=x=>Array.isArray(x)?x:[];
+ const N=x=>{const v=Number(x);return Number.isFinite(v)?v:0;};
+ const L=(am,en)=>String(window.currentLang||'am').toLowerCase()==='en'?en:am;
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=x=>N(x).toLocaleString(undefined,{maximumFractionDigits:2});
+ const money=x=>N(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
+ const plan=()=>String(S().subscription?.plan||'').toLowerCase();
+ const isPremium=()=>['vip_weekly','vip','annual','yearly','year'].includes(plan());
+ const products=()=>A(S().products), sewing=()=>A(S().sewing), packing=()=>A(S().packingRecords).filter(x=>x&&!x.seed);
+ const productFor=r=>products().find(p=>String(p.id)===String(r?.productId))||products().find(p=>String(p.name||'')===String(r?.productName||''));
+ const unitPrice=r=>Math.max(0,N(r?.unitPrice)||N(productFor(r)?.unitPrice));
+ const linkedPacks=r=>packing().filter(x=>String(x.sewingId||'')===String(r?.id||''));
+ const packedQty=r=>Math.min(Math.max(0,N(r?.lineIn)),linkedPacks(r).reduce((a,x)=>a+Math.max(0,N(x.qty??x.quantity)),0));
+ const sewingStats=()=>sewing().reduce((a,r)=>{const line=Math.max(0,N(r.lineIn)),packed=packedQty(r),remain=Math.max(0,line-packed),price=unitPrice(r);a.line+=line;a.lineValue+=line*price;a.packed+=packed;a.packedValue+=linkedPacks(r).reduce((v,x)=>v+Math.max(0,N(x.qty??x.quantity))*Math.max(0,N(x.unitPrice)||price),0);a.remaining+=remain;a.remainingValue+=remain*price;return a;},{line:0,lineValue:0,packed:0,packedValue:0,remaining:0,remainingValue:0});
+ function addStyle(){if($('cpPremiumDashboardStyle'))return;const st=document.createElement('style');st.id='cpPremiumDashboardStyle';st.textContent=`
+ #sgcDashboardInsights .sgc-explain{display:none!important}
+ #sgcDashboardInsights .sgc-insight-head p{max-width:760px;line-height:1.65;color:var(--muted,#667085)}
+ #cpExecutiveGarmentBoard{margin:18px 0;border:1px solid rgba(191,157,92,.42);background:linear-gradient(145deg,rgba(24,38,53,.98),rgba(31,52,68,.96));color:#f7f8fa;border-radius:20px;padding:20px;box-shadow:0 14px 34px rgba(14,26,38,.14)}
+ #cpExecutiveGarmentBoard *{box-sizing:border-box}
+ #cpExecutiveGarmentBoard h2,#cpExecutiveGarmentBoard h3,#cpExecutiveGarmentBoard strong{color:#fff}
+ #cpExecutiveGarmentBoard .cp-vip-kicker{font-size:11px;letter-spacing:1.7px;font-weight:900;color:#e5c987}
+ #cpExecutiveGarmentBoard .cp-vip-sub{color:#c6d1dc;font-size:13px;line-height:1.6;margin:6px 0 16px}
+ #cpExecutiveGarmentBoard .cp-vip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ #cpExecutiveGarmentBoard .cp-vip-card{border:1px solid rgba(216,199,160,.25);border-radius:14px;padding:14px;background:rgba(255,255,255,.07);min-width:0}
+ #cpExecutiveGarmentBoard .cp-vip-card small{display:block;color:#c5d2dc;font-weight:700;font-size:11px;line-height:1.5}
+ #cpExecutiveGarmentBoard .cp-vip-card strong{display:block;font-size:clamp(17px,2.4vw,25px);margin-top:8px;overflow-wrap:anywhere}
+ #cpExecutiveGarmentBoard .cp-vip-card em{display:block;color:#c5d2dc;font-size:11px;font-style:normal;margin-top:5px}
+ #cpExecutiveGarmentBoard .cp-vip-lower{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:14px}
+ #cpExecutiveGarmentBoard .cp-vip-box{border:1px solid rgba(216,199,160,.22);border-radius:14px;padding:15px;background:rgba(8,18,28,.25);min-width:0}
+ #cpExecutiveGarmentBoard .cp-vip-box h3{font-size:14px;margin:0 0 12px}
+ #cpExecutiveGarmentBoard .cp-vip-progress{height:9px;background:rgba(255,255,255,.15);border-radius:20px;overflow:hidden;margin:8px 0}
+ #cpExecutiveGarmentBoard .cp-vip-progress span{display:block;height:100%;background:linear-gradient(90deg,#61c6bd,#e2c17c);border-radius:20px}
+ #cpExecutiveGarmentBoard .cp-vip-action{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;color:#e5ebf0;line-height:1.5}
+ #cpExecutiveGarmentBoard .cp-vip-action:last-child{border-bottom:0}
+ #cpExecutiveGarmentBoard .cp-vip-pill{white-space:nowrap;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:900;background:rgba(226,193,124,.16);color:#f0d99f}
+ #sgcSewKPIs .cp-remaining-value-kpi{border:1px solid rgba(185,154,94,.65)!important;background:linear-gradient(135deg,rgba(185,154,94,.14),rgba(255,255,255,.8))!important}
+ #sgcSewKPIs .cp-remaining-value-kpi strong{color:var(--text,#18212b)!important;font-weight:900}
+ #sgcPackingSummaryBody tfoot td{font-weight:900;background:rgba(185,154,94,.13);border-top:2px solid var(--brand,#b99a5e)}
+ #opsAnalyticsPanel .ops-alert .cp-stock-status{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:900;white-space:nowrap}
+ @media(max-width:850px){#cpExecutiveGarmentBoard .cp-vip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#cpExecutiveGarmentBoard .cp-vip-lower{grid-template-columns:1fr}}
+ @media(max-width:420px){#cpExecutiveGarmentBoard{padding:14px}#cpExecutiveGarmentBoard .cp-vip-grid{gap:7px}#cpExecutiveGarmentBoard .cp-vip-card{padding:11px}}
+ `;document.head.appendChild(st);}
+ function polishDashboardCopy(){
+  const box=$('sgcDashboardInsights');if(!box)return;
+  box.querySelectorAll('.sgc-explain').forEach(el=>el.remove());
+  const p=box.querySelector('.sgc-insight-head p');if(p)p.textContent=L('የጋርመንቱን የምርት፣ የስፌት፣ የማሸጊያ፣ የሽያጭ እና የፋይናንስ አፈጻጸም በአንድ እይታ ይቆጣጠሩ።','A consolidated view of garment production, sewing, packing, sales and financial performance.');
+  const details=[
+   L('የተመዘገበ የምርት አፈጻጸም','Recorded production performance'),
+   L('የስፌት መስመር እንቅስቃሴ','Sewing-line activity'),
+   L('የተጠናቀቀ የማሸጊያ ውጤት','Completed packing output'),
+   L('የሽያጭ አፈጻጸም','Sales performance'),
+   L('የሚገኝ የምርት ክምችት','Available finished-goods stock'),
+   L('የምርት ፍሰት ሁኔታ','Production-flow status'),
+   L('በስፌት ሂደት ያለ የስራ መጠን','Work currently in sewing'),
+   L('የተመዘገበ የሽያጭ ገቢ','Recorded sales revenue'),
+   L('የሽያጭ ወጪ አፈጻጸም','Cost of sales performance'),
+   L('የተመዘገቡ የኦፕሬሽን ወጪዎች','Recorded operating expenses'),
+   L('የንግድ የፋይናንስ ውጤት','Business financial result'),
+   L('የፋይናንስ አፈጻጸም መለኪያ','Financial performance indicator'),
+   L('ያለው የጨርቅ ክምችት','Available fabric inventory'),
+   L('የጨርቅ ክምችት ግምታዊ ዋጋ','Estimated fabric inventory value'),
+   L('የእስቶክ ደህንነት ሁኔታ','Inventory health status'),
+   L('የተመዘገበ የምርት ወጪ','Recorded production expenditure')
+  ];
+  box.querySelectorAll('.sgc-insight-card em').forEach((el,i)=>{if(details[i])el.textContent=details[i];});
+ }
+ function refreshStockAlert(){
+  const panel=$('opsAnalyticsPanel')?.querySelector('.ops-alert');if(!panel)return;
+  const stocks=A(S().stock).map(x=>{const qty=N(x.qtyKg??x.qty??x.kg),min=Math.max(0,N(x.minAlertKg??x.minAlert??x.minQty??5)),cost=Math.max(0,N(x.unitCostKg??x.costPerKg??x.unitCost??x.cost)),ratio=min>0?qty/min:(qty<=0?0:Infinity);let level='safe';if(qty<=0)level='critical';else if(ratio<=.5)level='urgent';else if(qty<=min)level='low';return {...x,_qty:qty,_min:min,_value:qty*cost,_level:level,_ratio:ratio};}).filter(x=>x._level!=='safe').sort((a,b)=>({critical:0,urgent:1,low:2}[a._level]-({critical:0,urgent:1,low:2}[b._level]))||a._qty-b._qty);
+  const title=panel.querySelector('h3');if(title)title.textContent='⚠️ '+L('የጨርቅ ክምችት እና የአቅርቦት ክትትል','FABRIC INVENTORY & REPLENISHMENT WATCH');
+  const head=panel.querySelector('thead tr');if(head)head.innerHTML=[L('የጨርቅ ስም','Fabric'),L('ያለው ኪሎ','Available'),L('የማስጠንቀቂያ ደረጃ','Threshold'),L('የክምችት ዋጋ','Stock Value'),L('ሁኔታ','Status'),L('የሚመከር እርምጃ','Recommended Action')].map(x=>'<th>'+x+'</th>').join('');
+  const body=panel.querySelector('tbody');
+  if(body)body.innerHTML=stocks.length?stocks.map(x=>{const status=x._level==='critical'?L('ክምችት አልቋል','OUT OF STOCK'):x._level==='urgent'?L('ከፍተኛ አደጋ','CRITICAL LOW'):L('ዝቅተኛ ክምችት','LOW STOCK');const action=x._level==='critical'?L('አስቸኳይ ግዢ / አቅርቦት ያስፈልጋል','Urgent replenishment required'):x._level==='urgent'?L('ቅድሚያ በመስጠት አቅርቦት ያድርጉ','Prioritize replenishment'):L('በቅርቡ እንደገና ይሙሉ','Plan replenishment');const color=x._level==='critical'?'#ff8b8b':x._level==='urgent'?'#ffc078':'#f0d58c';return `<tr><td><strong>${esc(x.name||x.fabricName||'-')}</strong></td><td>${fmt(x._qty)} kg</td><td>${fmt(x._min)} kg</td><td>${money(x._value)}</td><td><span class="cp-stock-status" style="background:${color}22;color:${color}">${status}</span></td><td>${action}</td></tr>`;}).join(''):`<tr><td colspan="6">${L('ሁሉም የጨርቅ ክምችቶች ከተቀመጠው የማስጠንቀቂያ ደረጃ በላይ ናቸው።','All fabric inventory items are above their configured alert thresholds.')}</td></tr>`;
+  let note=panel.querySelector('.cp-stock-summary');if(!note){note=document.createElement('p');note.className='cp-stock-summary muted';panel.appendChild(note);}const critical=stocks.filter(x=>x._level==='critical').length,urgent=stocks.filter(x=>x._level==='urgent').length,low=stocks.filter(x=>x._level==='low').length;note.textContent=L(`የክትትል ማጠቃለያ፦ ${critical} ክምችት ያለቀ · ${urgent} ከፍተኛ አደጋ · ${low} ዝቅተኛ ክምችት።`,`Watch summary: ${critical} out of stock · ${urgent} critically low · ${low} low-stock items.`);
+ }
+ function vipBoard(){
+  const dash=$('page-dashboard');if(!dash)return;
+  let box=$('cpExecutiveGarmentBoard');if(!isPremium()){if(box)box.remove();return;}
+  if(!box){box=document.createElement('section');box.id='cpExecutiveGarmentBoard';const anchor=$('sgcDashboardInsights')||$('cpExecutiveTrend')||$('opsAnalyticsPanel')||$('dashboardExtraStats');if(anchor)anchor.insertAdjacentElement('afterend',box);else dash.appendChild(box);}
+  const s=S(),sewStatsNow=sewingStats();
+  const cutRows=A(s.cuttingRecords).length?A(s.cuttingRecords):A(s.cutting);
+  const cutQty=cutRows.reduce((a,r)=>a+Math.max(0,N(r.layers)*N(r.qtyPerLayer)),0);
+  const lineIn=sewStatsNow.line,cutPending=Math.max(0,cutQty-lineIn);
+  const production=A(s.production).reduce((a,r)=>a+Math.max(0,N(r.quantity??r.produced??r.qty??r.pieces)),0);
+  const sales=A(s.sales),sold=sales.reduce((a,r)=>a+Math.max(0,N(r.qty??r.quantity??r.pieces)),0);
+  const stock=A(s.stock),critical=stock.filter(x=>N(x.qtyKg??x.qty??x.kg)<=0).length,low=stock.filter(x=>N(x.qtyKg??x.qty??x.kg)>0&&N(x.qtyKg??x.qty??x.kg)<=N(x.minAlertKg??x.minAlert??x.minQty??5)).length;
+  const orders=A(s.orders),openOrders=orders.filter(o=>!/(complete|completed|delivered|closed|cancelled|canceled|finished|ተጠናቋል|ተላከ|ተዘጋ)/i.test(String(o.status||o.state||''))).length;
+  const packedRate=lineIn>0?Math.min(100,sewStatsNow.packed/lineIn*100):0;
+  const productionToLine=production>0?Math.min(100,lineIn/production*100):0;
+  const action=[];
+  if(critical)action.push([L(`${critical} የጨርቅ እቃ ክምችት አልቋል።`,'${critical} fabric item(s) are out of stock.'),L('አስቸኳይ','URGENT')]);
+  if(low)action.push([L(`${low} የጨርቅ እቃ ወደ ማስጠንቀቂያ ደረጃ ወርዷል።`,'${low} fabric item(s) are below the alert threshold.'),L('ክትትል','MONITOR')]);
+  if(sewStatsNow.remaining>0)action.push([L(`በስፌት ሂደት ${fmt(sewStatsNow.remaining)} pcs ቀሪ ስራ አለ።`,`There are ${fmt(sewStatsNow.remaining)} pcs of sewing work in progress.`),L('ስፌት','SEWING')]);
+  if(cutPending>0)action.push([L(`ወደ ስፌት ያልገባ ${fmt(cutPending)} pcs የቆረጣ ምርት አለ።`,`There are ${fmt(cutPending)} cut pieces not yet entered into sewing.`),L('ቆረጣ','CUTTING')]);
+  if(openOrders)action.push([L(`${openOrders} ክፍት የደንበኛ ትዕዛዞች በመዝገብ ላይ አሉ።`,`There are ${openOrders} customer orders not marked complete.`),L('ትዕዛዝ','ORDERS')]);
+  if(!action.length)action.push([L('በአሁኑ መዝገቦች ላይ አስቸኳይ የኦፕሬሽን ማስጠንቀቂያ አልተገኘም።','No urgent operational alerts were found in the current records.'),L('ጥሩ ሁኔታ','ON TRACK')]);
+  box.innerHTML=`<div class="cp-vip-kicker">✦ ${L('VIP · የጋርመንት ኦፕሬሽን ኢንተለጀንስ','VIP · GARMENT OPERATIONS INTELLIGENCE')}</div><h2 style="margin:7px 0 0;font-size:21px">${L('የአመራር እና የምርት ቁጥጥር ማዕከል','Executive Production Control Center')}</h2><p class="cp-vip-sub">${L('የጋርመንቱን የስራ ፍሰት፣ የቀሪ ስራ ዋጋ፣ የክምችት አደጋ እና የደንበኛ ትዕዛዞች በአንድ ቦታ ይከታተሉ።','Monitor garment workflow, work-in-progress value, inventory risk and customer orders in one place.')}</p>
+  <div class="cp-vip-grid">
+   <div class="cp-vip-card"><small>👕 ${L('ጠቅላላ የተመረተ','Total Produced')}</small><strong>${fmt(production)} pcs</strong><em>${L('የተመዘገበ ምርት','Recorded production')}</em></div>
+   <div class="cp-vip-card"><small>✂️ ${L('ወደ ስፌት ያልገባ ቆረጣ','Cutting Queue')}</small><strong>${fmt(cutPending)} pcs</strong><em>${L('ወደ መስመር ለመግባት የሚጠብቅ','Awaiting sewing-line entry')}</em></div>
+   <div class="cp-vip-card"><small>🧵 ${L('ቀሪ የስፌት ስራ ዋጋ','Sewing WIP Value')}</small><strong>${money(sewStatsNow.remainingValue)}</strong><em>${fmt(sewStatsNow.remaining)} ${L('ፍሬ ቀሪ ስራ','pcs remaining')}</em></div>
+   <div class="cp-vip-card"><small>📦 ${L('የታሸገ ምርት','Packed Output')}</small><strong>${fmt(sewStatsNow.packed)} pcs</strong><em>${money(sewStatsNow.packedValue)}</em></div>
+   <div class="cp-vip-card"><small>🛒 ${L('የተሸጠ ብዛት','Units Sold')}</small><strong>${fmt(sold)} pcs</strong><em>${L('የተመዘገቡ ሽያጮች','Recorded sales')}</em></div>
+   <div class="cp-vip-card"><small>📋 ${L('ክፍት ትዕዛዞች','Open Orders')}</small><strong>${fmt(openOrders)}</strong><em>${L('ሁኔታቸው ያልተዘጋ ትዕዛዞች','Orders not marked closed')}</em></div>
+   <div class="cp-vip-card"><small>⚠️ ${L('የክምችት አደጋዎች','Inventory Risks')}</small><strong>${fmt(critical+low)}</strong><em>${fmt(critical)} ${L('አልቋል','out')} · ${fmt(low)} ${L('ዝቅተኛ','low')}</em></div>
+   <div class="cp-vip-card"><small>🏭 ${L('የስፌት ማሸጊያ ሂደት','Packing Completion')}</small><strong>${packedRate.toFixed(1)}%</strong><em>${L('ከስፌት መስመር ግቤት አንጻር','Against sewing-line input')}</em></div>
+  </div>
+  <div class="cp-vip-lower"><div class="cp-vip-box"><h3>📊 ${L('የምርት ፍሰት አፈጻጸም','Production Flow Performance')}</h3><div class="cp-vip-action"><span>${L('ወደ ስፌት የገባ ከተመረተው አንጻር','Sewing-line intake vs production')}</span><b>${productionToLine.toFixed(1)}%</b></div><div class="cp-vip-progress"><span style="width:${productionToLine}%"></span></div><div class="cp-vip-action"><span>${L('የታሸገ ከስፌት ግቤት አንጻር','Packed vs sewing-line intake')}</span><b>${packedRate.toFixed(1)}%</b></div><div class="cp-vip-progress"><span style="width:${packedRate}%"></span></div><div class="cp-vip-action"><span>${L('በስፌት የቀረ ስራ','Remaining sewing work')}</span><b>${fmt(sewStatsNow.remaining)} pcs</b></div><div class="cp-vip-action"><span>${L('የቀሪ ስራ ግምታዊ ዋጋ','Estimated remaining-work value')}</span><b>${money(sewStatsNow.remainingValue)}</b></div></div>
+  <div class="cp-vip-box"><h3>🎯 ${L('የቅድሚያ እርምጃዎች','Priority Action Center')}</h3>${action.map(x=>`<div class="cp-vip-action"><span>${esc(x[0])}</span><span class="cp-vip-pill">${esc(x[1])}</span></div>`).join('')}<div style="margin-top:12px"><button type="button" class="btn" onclick="switchPage('stock')">📦 ${L('የክምችት ክትትል ክፈት','Open inventory')}</button> <button type="button" class="btn" onclick="switchPage('sewing')">🧵 ${L('የስፌት መስመር ክፈት','Open sewing line')}</button></div></div></div>`;
+ }
+ function refreshSewingAndPacking(){
+  const st=sewingStats();
+  const k=$('sgcSewKPIs');if(k){let card=[...k.children].find(el=>/remaining sewing value|ቀሪ ስፌት.*ዋጋ|ቀሪ ስራ.*ዋጋ/i.test(el.textContent||''));if(!card){card=document.createElement('div');card.className='sgc-pro-kpi sgc-finance-kpi cp-remaining-value-kpi';k.appendChild(card);}card.classList.add('cp-remaining-value-kpi');card.innerHTML=`<small>💰 ${L('ቀሪ ስራ ዋጋ','Remaining Work Value')}</small><strong>${money(st.remainingValue)}</strong>`;}
+  const body=$('sgcPackingSummaryBody');if(body){const table=body.closest('table');if(table){let foot=table.querySelector('tfoot');if(!foot){foot=document.createElement('tfoot');table.appendChild(foot);}const pageRows=products().map(p=>{const rows=sewing().filter(r=>String(r.productId||'')===String(p.id)||(!r.productId&&String(r.productName||'')===String(p.name||'')));const line=rows.reduce((a,r)=>a+Math.max(0,N(r.lineIn)),0);const rem=rows.reduce((a,r)=>a+Math.max(0,N(r.lineIn)-packedQty(r)),0);const val=rows.reduce((a,r)=>a+Math.max(0,N(r.lineIn)-packedQty(r))*unitPrice(r),0);return {line,rem,val};});const totals=pageRows.reduce((a,x)=>({line:a.line+x.line,rem:a.rem+x.rem,val:a.val+x.val}),{line:0,rem:0,val:0});const cells=body.closest('table').querySelectorAll('thead th').length||8;foot.innerHTML=`<tr><td colspan="${Math.max(1,cells-2)}">${L('ጠቅላላ ቀሪ ስራ','TOTAL REMAINING WORK')}</td><td>${fmt(totals.rem)} pcs</td><td>${money(totals.val)}</td></tr>`;}}
+ }
+ function refresh(){try{addStyle();polishDashboardCopy();refreshStockAlert();vipBoard();refreshSewingAndPacking();}catch(e){console.warn('ClickPaye premium dashboard refresh',e);}}
+ const wrap=(name,delay=0)=>{const old=window[name];if(typeof old==='function'&&!old.__cpPremiumWrap){const f=function(){const r=old.apply(this,arguments);setTimeout(refresh,delay);return r;};f.__cpPremiumWrap=true;window[name]=f;}};
+ wrap('renderAllComponents',20);wrap('saveSystemState',30);wrap('switchPage',60);wrap('renderDashboard',20);wrap('sgcRenderSewing',30);wrap('sgcRenderPackingAndFinished',30);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,700));else setTimeout(refresh,700);
+ setTimeout(refresh,1800);setTimeout(refresh,3500);
+ window.cpPremiumGarmentRefresh=refresh;
+})();
+
+</script>
+
+
+<!-- CLICKPAYE PREMIUM DARK-MODE + COMPLETE LANGUAGE REFRESH PATCH -->
+<style id="clickpaye-premium-contrast-fix">
+/* Dark mode: use a consistent deep surface and enforce readable contrast. */
+body.dark-theme{
+  color:#edf5fa!important;
+  color-scheme:dark;
+  --text:#edf5fa;--muted:#b4c6d2;--line:#344b5c;
+  --panel:#172b3a;--bg:#0d1823;
+}
+body.dark-theme .content .panel,
+body.dark-theme .content .stat,
+body.dark-theme .content .result-box,
+body.dark-theme .content .calc,
+body.dark-theme .content .quick-card,
+body.dark-theme .content .sgc-pro-panel,
+body.dark-theme .content .sgc-pro-kpi,
+body.dark-theme .content .sgc-flow-card,
+body.dark-theme .content .sgc-flow-kpi,
+body.dark-theme .content .sgc-finance-kpi,
+body.dark-theme .content .sgc-summary-item,
+body.dark-theme .content .sgc-dash-kpi,
+body.dark-theme .content .sgc-dashboard-wide,
+body.dark-theme .content .sgc-insight-card,
+body.dark-theme .content .cp-vip-card,
+body.dark-theme .content .cp-vip-box{
+  background:linear-gradient(145deg,#1b3447 0%,#14293a 100%)!important;
+  color:#f1f7fb!important;border-color:#3a566b!important;
+}
+body.dark-theme .content .panel *,
+body.dark-theme .content .stat *,
+body.dark-theme .content .result-box *,
+body.dark-theme .content .calc *,
+body.dark-theme .content .quick-card *,
+body.dark-theme .content .sgc-pro-panel *,
+body.dark-theme .content .sgc-pro-kpi *,
+body.dark-theme .content .sgc-flow-card *,
+body.dark-theme .content .sgc-flow-kpi *,
+body.dark-theme .content .sgc-finance-kpi *,
+body.dark-theme .content .sgc-summary-item *,
+body.dark-theme .content .sgc-dash-kpi *,
+body.dark-theme .content .sgc-dashboard-wide *,
+body.dark-theme .content .sgc-insight-card *,
+body.dark-theme .content .cp-vip-card *,
+body.dark-theme .content .cp-vip-box *{
+  color:#edf5fa!important;-webkit-text-fill-color:#edf5fa!important;
+  opacity:1!important;text-shadow:none!important;
+}
+body.dark-theme .content .stat-note,
+body.dark-theme .content .muted,
+body.dark-theme .content .panel-sub,
+body.dark-theme .content .sgc-insight-card em,
+body.dark-theme .content .cp-vip-card em,
+body.dark-theme .content small{
+  color:#b8cbd8!important;-webkit-text-fill-color:#b8cbd8!important;opacity:1!important;
+}
+body.dark-theme .content .stat-value,
+body.dark-theme .content .sgc-insight-card strong,
+body.dark-theme .content .sgc-dash-kpi strong,
+body.dark-theme .content .sgc-finance-kpi strong{
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+}
+body.dark-theme .content .table-wrap,
+body.dark-theme .content table,
+body.dark-theme .content thead,
+body.dark-theme .content tbody,
+body.dark-theme .content tr{background:#14293a!important;color:#edf5fa!important}
+body.dark-theme .content th{background:#203d52!important;color:#bcebe7!important;-webkit-text-fill-color:#bcebe7!important}
+body.dark-theme .content td{background:#172f43!important;color:#edf5fa!important;-webkit-text-fill-color:#edf5fa!important}
+body.dark-theme .content tbody tr:hover td{background:#21435a!important}
+body.dark-theme .content input,
+body.dark-theme .content select,
+body.dark-theme .content textarea,
+body.dark-theme .modal input,
+body.dark-theme .modal select,
+body.dark-theme .modal textarea{
+  background:#102333!important;color:#f2f7fa!important;
+  border-color:#426176!important;-webkit-text-fill-color:#f2f7fa!important;
+}
+body.dark-theme .content input::placeholder,
+body.dark-theme .content textarea::placeholder{color:#a8bdca!important;-webkit-text-fill-color:#a8bdca!important;opacity:1!important}
+body.dark-theme .content .badge{color:#183b32!important;-webkit-text-fill-color:#183b32!important}
+body.dark-theme .content .positive{color:#75dfb1!important;-webkit-text-fill-color:#75dfb1!important}
+body.dark-theme .content .negative{color:#ff9a9f!important;-webkit-text-fill-color:#ff9a9f!important}
+body.dark-theme .content .notice{color:#f4dfad!important}
+body.dark-theme .content .notice *{color:#f4dfad!important;-webkit-text-fill-color:#f4dfad!important}
+body.dark-theme .content .btn:not(.primary):not(.orange){background:#20384b!important;color:#edf5fa!important;border-color:#466176!important}
+body.dark-theme .content .section-head h2,
+body.dark-theme .content .section-head h3,
+body.dark-theme .content h1,body.dark-theme .content h2,
+body.dark-theme .content h3,body.dark-theme .content h4,
+body.dark-theme .content label{color:#f1f7fb!important;-webkit-text-fill-color:#f1f7fb!important}
+</style>
+<script id="clickpaye-premium-language-refresh">
+(function(){
+ 'use strict';
+ // Keep the lexical application language and all later extensions in sync.
+ try{
+   Object.defineProperty(window,'currentLang',{
+     configurable:true,
+     get:function(){return currentLang;},
+     set:function(v){currentLang=(String(v).toLowerCase()==='en'?'en':'am');}
+   });
+ }catch(e){window.currentLang=(typeof currentLang!=='undefined'?currentLang:'am');}
+ const KEY='clickpaye_garment_language';
+ function runLanguageRefresh(){
+   const lang=(typeof currentLang!=='undefined'&&currentLang==='en')?'en':'am';
+   document.documentElement.lang=lang;
+   document.documentElement.setAttribute('data-language',lang);
+   ['langSelector','appLangSelect'].forEach(id=>{
+     const el=document.getElementById(id);if(el&&el.value!==lang)el.value=lang;
+   });
+   // Rebuild every data-driven section so newly generated labels use the selected language.
+   const renderers=[
+     'renderAllComponents','renderProductionTable','renderSalesTable','renderProductsTable',
+     'renderStockTable','renderOrdersTable','renderCustomersTable','renderSuppliersTable',
+     'renderEmployeesTable','renderReportsPage','renderWalletPage','renderAccountantPage',
+     'renderDashboardPage','sgcRenderSewing','sgcRenderPackingAndFinished',
+     'sgcRefreshAdvancedAnalytics','sgcRefreshPackedValues','cpPremiumGarmentRefresh'
+   ];
+   renderers.forEach(name=>{
+     try{if(typeof window[name]==='function')window[name]();}
+     catch(err){console.warn('Language refresh skipped: '+name,err);}
+   });
+   // Translate native option text and placeholders where the original dictionary provides a value.
+   try{
+     const dict=(typeof i18n!=='undefined'&&i18n[lang])?i18n[lang]:null;
+     if(dict){
+       document.querySelectorAll('[data-i18n]').forEach(el=>{
+         const key=el.getAttribute('data-i18n');
+         if(Object.prototype.hasOwnProperty.call(dict,key))el.innerHTML=dict[key];
+       });
+     }
+   }catch(e){}
+ }
+ const old=window.changeLanguage;
+ window.changeLanguage=function(lang){
+   const selected=(String(lang||'').toLowerCase()==='en'?'en':'am');
+   try{localStorage.setItem(KEY,selected);}catch(e){}
+   let result;
+   if(typeof old==='function')result=old.apply(this,[selected]);
+   else if(typeof currentLang!=='undefined')currentLang=selected;
+   setTimeout(runLanguageRefresh,0);
+   setTimeout(runLanguageRefresh,180);
+   return result;
+ };
+ // Persist the user's selected language across reloads without changing business records.
+ try{
+   const saved=localStorage.getItem(KEY);
+   if(saved==='en'||saved==='am'){
+     if(typeof currentLang!=='undefined')currentLang=saved;
+   }else if(typeof currentLang!=='undefined'){
+     localStorage.setItem(KEY,currentLang);
+   }
+ }catch(e){}
+ document.addEventListener('change',function(e){
+   if(e.target&&(e.target.id==='langSelector'||e.target.id==='appLangSelect')){
+     window.changeLanguage(e.target.value);
+   }
+ });
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(runLanguageRefresh,250);});
+ setTimeout(runLanguageRefresh,900);
+})();
+</script>
+
